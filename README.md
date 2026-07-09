@@ -1,25 +1,108 @@
-# CODING AGENTS: READ THIS FIRST
+# Bible Study Contact Tracker
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+A warm, mobile-first app for ministry teams to track the people they meet —
+calls, texts, Bible studies, follow-ups, and course progress — and (optionally)
+share it all live with the teammates who were there when you met them.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+Built as an installable **PWA** (React + Vite + TypeScript). It works fully
+offline on a single device out of the box, and turns into a real-time,
+multi-phone team app when you connect Supabase.
 
-## What you should do — IMPORTANT
+> This is the production implementation of a design prototyped in Claude Design.
+> The original design bundle (chat transcripts + HTML prototypes) is preserved
+> under [`chats/`](./chats) and [`project/`](./project) for reference.
 
-**Read the chat transcripts first.** There are 2 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+## Features
 
-**Read `project/Bible Study Contact Tracker.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+- **Today** — greeting, weekly stats, upcoming scheduled studies, and a
+  smart "follow up today" list (anyone quiet for 7+ days, with follow-ups
+  pinned) with one-tap Call / Text.
+- **People** — add contacts (name, phone, where you met, who was with you),
+  search, and a list sorted by longest silence. "Do Not Contact" people are
+  greyed out and dropped from follow-ups.
+- **Quick Log** — pick a person, then what happened: Called, Texted, Studied,
+  Schedule a study, Met in person, Came to church, or Mark Follow-Up / DNC.
+  Calls & texts capture an outcome; studies let you tick **multiple subjects
+  across multiple courses** at once; responses record a 1–5 Negative→Positive
+  scale.
+- **Studies** — per-person, per-course progress bars (EA / SM / PA) with the
+  next lesson.
+- **Team** — how sharing works, who's on your team, and a shared activity feed.
+  When synced, this is where your invite code lives.
+- **Contact detail** — full stats grid, per-course progress, complete history
+  timeline, and a "you just called — log it?" prompt when you come back from the
+  dialer.
+- **Call/Text from the app** via `tel:` / `sms:` links, with prompt-on-return
+  logging (the realistic pattern — phones don't let apps watch calls you make
+  outside them).
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+Data persists locally and, when Supabase is configured, syncs across every
+teammate's phone in real time.
 
-## About the design files
+## Run it
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+```bash
+npm install
+npm run dev          # http://localhost:5173
+```
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+That's it — the app runs immediately in **single-device mode** (data in the
+browser). No account, no backend.
 
-## Bundle contents
+Other scripts:
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `Bible study contact tracker` project files (HTML prototypes, assets, components)
+```bash
+npm run build        # typecheck + production build into dist/
+npm run preview      # serve the production build locally
+npm run typecheck    # types only
+```
+
+## Turn on team sync
+
+To let teammates on different phones share the same contacts, connect a free
+Supabase project — see **[SETUP.md](./SETUP.md)** for the 5-minute walkthrough.
+In short: create a project, run [`supabase/schema.sql`](./supabase/schema.sql),
+and put your project URL + anon key in `.env.local` (copy from
+[`.env.example`](./.env.example)). The app auto-detects them and switches on
+email sign-in, teams, and live sync.
+
+## Project structure
+
+```
+src/
+  main.tsx, App.tsx        # entry + top-level routing (local vs. auth vs. app)
+  state.tsx                # shared UI state + actions (React context)
+  ui.tsx                   # palette + small presentational helpers
+  lib/
+    types.ts               # domain types
+    curricula.ts           # EA / SM / PA course lists
+    seed.ts                # demo contacts + team
+    logic.ts               # pure derivations (stats, badges, event text, …)
+    reducer.ts             # how a logged event mutates a contact
+    supabase.ts            # Supabase client (null when not configured)
+    store/                 # data layer
+      types.ts             #   Store interface used by every screen
+      local.ts             #   localStorage backend (single-device)
+      supabase.ts          #   Postgres + Auth + realtime backend
+      index.ts             #   picks a backend by env; React hook
+  screens/                 # Today, People, QuickLog, Studies, Team, ContactDetail
+  components/              # AppShell, TabBar, Auth
+supabase/schema.sql        # tables, row-level security, RPCs, realtime
+```
+
+The UI never branches on which backend is active — both `LocalStore` and
+`SupabaseStore` implement the same `Store` interface, and the event reducer is
+shared, so local and synced data behave identically.
+
+## Notes & known gaps
+
+- **Course subjects.** All three courses carry their real titles, sourced from
+  the user's "Bible Study Tracker" spreadsheet: Elohim Academy (50, = the
+  sheet's Sermon Preaching 1-1..5-10), Staff of Moses (20), and Preaching
+  Academy (50, = the sheet's Feed My Sheep). The sheet also has a 6th Sermon
+  Preaching series and a 70-subject "M.U. & Truth" course that aren't in the
+  app — add an entry in [`src/lib/curricula.ts`](./src/lib/curricula.ts) if
+  wanted.
+- **Sync conflicts.** Writes are per-contact last-write-wins, which is ample for
+  a small team; simultaneous edits to the *same* contact resolve to the later
+  save.

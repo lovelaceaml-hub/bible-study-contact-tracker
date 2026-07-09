@@ -1,0 +1,76 @@
+:root {
+  --bg: #ede7dd;
+  --app-bg: #faf5ec;
+  color-scheme: light;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #3b342b;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: #c56a3d;
+  text-decoration: none;
+}
+a:hover {
+  color: #a4552f;
+}
+
+/* Hide scrollbars (matches the prototype's chromeless look). */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+* {
+  scrollbar-width: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* The app fills the screen on phones, and is centered in a phone-width column
+   on wider screens (desktop showcase) — the iOS bezel is intentionally gone. */
+.app-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--app-bg);
+  overflow: hidden;
+}
+
+@media (min-width: 481px) {
+  body {
+    /* subtle framing on desktop so the column reads as an app */
+    padding: 0;
+  }
+  .app-frame {
+    box-shadow: 0 20px 60px rgba(60, 45, 30, 0.14);
+  }
+}
+
+input,
+textarea,
+button {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}
