@@ -1,5 +1,8 @@
 # Deployment
 
+**Live at: https://bible-study-contact-tracker.vercel.app** (Vercel production,
+project `bible-study-contact-tracker`, deployed 2026-07-09 in team-sync mode).
+
 Live-hosting record for this app. See `SETUP.md` for the general Supabase
 walkthrough; this file documents the *actual* provisioned infrastructure.
 
