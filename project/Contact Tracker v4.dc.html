@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail" data-bg-color="#EDE7DD">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="30" width="60" height="60" rx="16" fill="#C56A3D"></rect>
+    <circle cx="60" cy="52" r="9" fill="#FAF5EC"></circle>
+    <path d="M42 78c3-10 10-14 18-14s15 4 18 14z" fill="#FAF5EC"></path>
+  </svg>
+</template>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./data.js"></script>
+  <style>
+    body { margin:0; background:#EDE7DD; font-family:'Plus Jakarta Sans',sans-serif; }
+    a { color:#C56A3D; text-decoration:none; } a:hover { color:#A4552F; }
+    ::-webkit-scrollbar { width:0; height:0; }
+  </style>
+</helmet>
+
+<section style="min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:40px 24px;">
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" title="" hint-size="430px,880px">
+    <div style="display:flex; flex-direction:column; height:100%; background:#FAF5EC; font-family:'Plus Jakarta Sans',sans-serif; color:#3B342B; position:relative; overflow:hidden;">
+
+      <div style="flex:1; overflow-y:auto; padding:8px 18px 90px 18px;" data-screen-label="app-content">
+
+        <!-- ===== TODAY ===== -->
+        <sc-if value="{{ tabToday }}" hint-placeholder-val="{{ true }}">
+          <div data-screen-label="Today" style="display:flex; flex-direction:column; gap:16px;">
+            <div style="display:flex; flex-direction:column; gap:2px; padding-top:8px;">
+              <div style="font-size:14px; font-weight:600; color:#A4906F;">{{ todayDate }}</div>
+              <div style="font-size:26px; font-weight:800;">{{ greeting }}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <div style="background:#fff; border-radius:16px; padding:12px 12px; display:flex; flex-direction:column; gap:2px; box-shadow:0 1px 2px rgba(60,45,30,0.06);">
+                <div style="font-size:22px; font-weight:800; color:#C56A3D;">{{ statStudiesWeek }}</div>
+                <div style="font-size:11.5px; font-weight:600; color:#8A8072;">studies this week</div>
+              </div>
+              <div style="background:#fff; border-radius:16px; padding:12px 12px; display:flex; flex-direction:column; gap:2px; box-shadow:0 1px 2px rgba(60,45,30,0.06);">
+                <div style="font-size:22px; font-weight:800; color:#4E9963;">{{ statReachWeek }}</div>
+                <div style="font-size:11.5px; font-weight:600; color:#8A8072;">reach-outs</div>
+              </div>
+              <div style="background:#fff; border-radius:16px; padding:12px 12px; display:flex; flex-direction:column; gap:2px; box-shadow:0 1px 2px rgba(60,45,30,0.06);">
+                <div style="font-size:22px; font-weight:800;">{{ statContacts }}</div>
+                <div style="font-size:11.5px; font-weight:600; color:#8A8072;">contacts</div>
+              </div>
+            </div>
+
+            <sc-if value="{{ noContacts }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#F5EBDD; border-radius:18px; padding:18px; font-size:14px; font-weight:600; color:#8A5A32; text-align:center; line-height:1.5;">Welcome! Add your first contact in the People tab to get started.</div>
+            </sc-if>
+
+            <sc-if value="{{ hasUpcoming }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:17px; font-weight:800;">Scheduled studies</div>
+                <sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="2">
+                  <div onClick="{{ u.open }}" style="background:#3F3A32; border-radius:18px; padding:14px 16px; display:flex; align-items:center; gap:12px; cursor:pointer;">
+                    <div style="width:46px; border-radius:12px; background:#544D42; color:#F2C69B; display:flex; flex-direction:column; align-items:center; padding:6px 0; flex-shrink:0;">
+                      <div style="font-size:10px; font-weight:800; text-transform:uppercase;">{{ u.month }}</div>
+                      <div style="font-size:18px; font-weight:800; line-height:1;">{{ u.day }}</div>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-size:14.5px; font-weight:700; color:#F7F2E9;">{{ u.title }}</div>
+                      <div style="font-size:12px; font-weight:600; color:#B7AE9F;">{{ u.sub }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <div style="display:flex; align-items:baseline; justify-content:space-between;">
+              <div style="font-size:17px; font-weight:800;">Follow up today</div>
+              <div style="font-size:12.5px; font-weight:600; color:#A4906F;">{{ followUpHint }}</div>
+            </div>
+            <sc-for list="{{ followUps }}" as="f" hint-placeholder-count="3">
+              <div style="background:#fff; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 2px rgba(60,45,30,0.06); margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:12px;" onClick="{{ f.open }}">
+                  <div style="width:42px; height:42px; border-radius:50%; background:{{ f.avatarBg }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex-shrink:0;">{{ f.initial }}</div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:15.5px; font-weight:700;">{{ f.name }}</div>
+                    <div style="font-size:12.5px; color:#8A8072; font-weight:500;">{{ f.lastLine }}</div>
+                  </div>
+                  <div style="background:{{ f.badgeBg }}; color:{{ f.badgeFg }}; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px; flex-shrink:0;">{{ f.daysLabel }}</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <a href="{{ f.tel }}" onClick="{{ f.calledNow }}" style="flex:1; text-align:center; background:#F5EBDD; color:#8A5A32; font-size:13px; font-weight:700; border-radius:12px; padding:9px 0;" style-hover="background:#EFDFC9;">Call</a>
+                  <a href="{{ f.sms }}" onClick="{{ f.textedNow }}" style="flex:1; text-align:center; background:#F5EBDD; color:#8A5A32; font-size:13px; font-weight:700; border-radius:12px; padding:9px 0;" style-hover="background:#EFDFC9;">Text</a>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noFollowUps }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#EDF3EA; border-radius:18px; padding:18px; font-size:14px; font-weight:600; color:#4E7A54; text-align:center;">Everyone has been contacted recently. Well done!</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ===== PEOPLE ===== -->
+        <sc-if value="{{ tabPeople }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="People" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px;">
+              <div style="font-size:26px; font-weight:800;">People</div>
+              <button onClick="{{ toggleAdd }}" style="border:none; cursor:pointer; background:{{ addBtnBg }}; color:{{ addBtnFg }}; font-family:inherit; font-size:13px; font-weight:800; border-radius:999px; padding:8px 15px;">{{ addBtnLabel }}</button>
+            </div>
+            <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border-radius:18px; padding:15px 16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 2px rgba(60,45,30,0.06);">
+                <input value="{{ adName }}" onChange="{{ setAdName }}" placeholder="Name" style="border:none; outline:none; background:#F1E9DC; border-radius:12px; padding:11px 14px; font-family:inherit; font-size:14px; color:#3B342B;">
+                <input value="{{ adPhone }}" onChange="{{ setAdPhone }}" placeholder="Phone (optional)" style="border:none; outline:none; background:#F1E9DC; border-radius:12px; padding:11px 14px; font-family:inherit; font-size:14px; color:#3B342B;">
+                <input value="{{ adMetAt }}" onChange="{{ setAdMetAt }}" placeholder="Where did you meet? (optional)" style="border:none; outline:none; background:#F1E9DC; border-radius:12px; padding:11px 14px; font-family:inherit; font-size:14px; color:#3B342B;">
+                <sc-if value="{{ hasMates }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; flex-direction:column; gap:7px;">
+                    <div style="font-size:11.5px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">Who was with you?</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <sc-for list="{{ adMates }}" as="am" hint-placeholder-count="2">
+                        <button onClick="{{ am.pick }}" style="border:2px solid {{ am.border }}; cursor:pointer; background:{{ am.bg }}; color:{{ am.fg }}; font-family:inherit; font-size:13px; font-weight:700; border-radius:999px; padding:7px 14px;">{{ am.name }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <button onClick="{{ saveContact }}" disabled="{{ adDisabled }}" style="border:none; cursor:pointer; background:{{ adSaveBg }}; color:#fff; font-family:inherit; font-size:14px; font-weight:800; border-radius:13px; padding:12px 0;">Add contact</button>
+              </div>
+            </sc-if>
+            <input value="{{ q }}" onChange="{{ setQ }}" placeholder="Search contacts" style="border:none; outline:none; background:#F1E9DC; border-radius:14px; padding:12px 16px; font-family:inherit; font-size:14.5px; color:#3B342B;">
+            <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">Longest since last contact first</div>
+            <sc-if value="{{ noContacts }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#F5EBDD; border-radius:18px; padding:18px; font-size:14px; font-weight:600; color:#8A5A32; text-align:center;">No contacts yet — tap + Add to create your first one.</div>
+            </sc-if>
+            <sc-for list="{{ peopleRows }}" as="p" hint-placeholder-count="5">
+              <div onClick="{{ p.open }}" style="background:#fff; border-radius:18px; padding:13px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 1px 2px rgba(60,45,30,0.06); margin-bottom:9px; cursor:pointer; opacity:{{ p.opacity }};" style-hover="background:#FFFBF4;">
+                <div style="width:42px; height:42px; border-radius:50%; background:{{ p.avatarBg }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex-shrink:0;">{{ p.initial }}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:15.5px; font-weight:700;">{{ p.name }}</div>
+                  <div style="font-size:12.5px; color:#8A8072; font-weight:500;">{{ p.subLine }}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+                  <div style="background:{{ p.badgeBg }}; color:{{ p.badgeFg }}; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px;">{{ p.daysLabel }}</div>
+                  <div style="font-size:11.5px; font-weight:600; color:#A4906F;">{{ p.progressLabel }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- ===== QUICK LOG ===== -->
+        <sc-if value="{{ tabLog }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="Quick log" style="display:flex; flex-direction:column; gap:15px;">
+            <div style="font-size:26px; font-weight:800; padding-top:8px;">Quick log</div>
+            <sc-if value="{{ noContacts }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#F5EBDD; border-radius:18px; padding:18px; font-size:14px; font-weight:600; color:#8A5A32; text-align:center;">Add a contact in the People tab first.</div>
+            </sc-if>
+            <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">Who?</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <sc-for list="{{ logContacts }}" as="lc" hint-placeholder-count="4">
+                <button onClick="{{ lc.pick }}" style="border:2px solid {{ lc.border }}; cursor:pointer; background:{{ lc.bg }}; color:{{ lc.fg }}; font-family:inherit; font-size:13.5px; font-weight:700; border-radius:999px; padding:8px 15px;">{{ lc.name }}</button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">What happened?</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+              <sc-for list="{{ actions }}" as="a" hint-placeholder-count="8">
+                <button onClick="{{ a.pick }}" style="border:2px solid {{ a.border }}; cursor:pointer; background:{{ a.bg }}; color:{{ a.fg }}; font-family:inherit; font-size:13.5px; font-weight:700; border-radius:14px; padding:12px 10px; text-align:left; line-height:1.3;">{{ a.label }}</button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ showOutcome }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">Outcome</div>
+                <div style="display:flex; gap:8px;">
+                  <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="3">
+                    <button onClick="{{ o.pick }}" style="flex:1; border:2px solid {{ o.border }}; cursor:pointer; background:{{ o.bg }}; color:{{ o.fg }}; font-family:inherit; font-size:12.5px; font-weight:700; border-radius:12px; padding:9px 4px; line-height:1.25;">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showMode }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; gap:8px;">
+                <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+                  <button onClick="{{ m.pick }}" style="flex:1; border:2px solid {{ m.border }}; cursor:pointer; background:{{ m.bg }}; color:{{ m.fg }}; font-family:inherit; font-size:13px; font-weight:700; border-radius:12px; padding:9px 0;">{{ m.label }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showSchedule }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">When?</div>
+                <div style="display:flex; gap:8px;">
+                  <input type="date" value="{{ schedDate }}" onChange="{{ setSchedDate }}" style="flex:1.4; border:none; outline:none; background:#F1E9DC; border-radius:12px; padding:11px 12px; font-family:inherit; font-size:13.5px; font-weight:600; color:#3B342B;">
+                  <input type="time" value="{{ schedTime }}" onChange="{{ setSchedTime }}" style="flex:1; border:none; outline:none; background:#F1E9DC; border-radius:12px; padding:11px 12px; font-family:inherit; font-size:13.5px; font-weight:600; color:#3B342B;">
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showSubjects }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">Courses &amp; subjects</div>
+                  <div style="font-size:11.5px; font-weight:600; color:#A4906F;">mix courses freely</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <sc-for list="{{ trackBtns }}" as="tk" hint-placeholder-count="3">
+                    <button onClick="{{ tk.pick }}" style="flex:1; border:2px solid {{ tk.border }}; cursor:pointer; background:{{ tk.bg }}; color:{{ tk.fg }}; font-family:inherit; font-size:14px; font-weight:800; border-radius:12px; padding:10px 0;">{{ tk.label }}</button>
+                  </sc-for>
+                </div>
+                <div style="max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; background:#fff; border-radius:14px; padding:9px; box-shadow:0 1px 2px rgba(60,45,30,0.05);">
+                  <sc-for list="{{ subjectOptions }}" as="s" hint-placeholder-count="5">
+                    <button onClick="{{ s.toggle }}" style="border:none; cursor:pointer; text-align:left; background:{{ s.bg }}; color:{{ s.fg }}; font-family:inherit; font-size:13px; font-weight:600; border-radius:10px; padding:9px 11px; line-height:1.3;">{{ s.label }}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ pickedLine }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:#F5EBDD; border-radius:12px; padding:9px 13px; font-size:12.5px; font-weight:700; color:#8A5A32;">{{ pickedLine }}</div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showResponse }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:12px; font-weight:700; color:#A4906F; text-transform:uppercase; letter-spacing:0.08em;">How did they respond?</div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div style="font-size:11px; font-weight:700; color:#B05B4C;">Negative</div>
+                  <div style="flex:1; display:flex; justify-content:space-between; gap:6px;">
+                    <sc-for list="{{ respBtns }}" as="r" hint-placeholder-count="5">
+                      <button onClick="{{ r.pick }}" style="width:40px; height:40px; border-radius:50%; border:2px solid {{ r.border }}; cursor:pointer; background:{{ r.bg }}; color:{{ r.fg }}; font-family:inherit; font-size:14px; font-weight:800;">{{ r.n }}</button>
+                    </sc-for>
+                  </div>
+                  <div style="font-size:11px; font-weight:700; color:#4E9963;">Positive</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <textarea value="{{ draftNote }}" onChange="{{ setNote }}" placeholder="Note (optional)" rows="2" style="border:none; outline:none; resize:none; background:#F1E9DC; border-radius:14px; padding:12px 16px; font-family:inherit; font-size:14px; color:#3B342B;"></textarea>
+            <sc-if value="{{ draftShareLine }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#EDF3EA; border-radius:12px; padding:10px 14px; font-size:12.5px; font-weight:600; color:#4E7A54;">{{ draftShareLine }}</div>
+            </sc-if>
+            <button onClick="{{ saveLog }}" disabled="{{ saveDisabled }}" style="border:none; cursor:pointer; background:{{ saveBg }}; color:#fff; font-family:inherit; font-size:15.5px; font-weight:800; border-radius:16px; padding:15px 0;">{{ saveLabel }}</button>
+          </div>
+        </sc-if>
+
+        <!-- ===== STUDIES ===== -->
+        <sc-if value="{{ tabStudies }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="Studies" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="font-size:26px; font-weight:800; padding-top:8px;">Studies</div>
+            <div style="background:#3F3A32; border-radius:18px; padding:16px 18px; display:flex; gap:20px;">
+              <div style="display:flex; flex-direction:column; gap:2px;">
+                <div style="font-size:22px; font-weight:800; color:#F2C69B;">{{ statStudiesMonth }}</div>
+                <div style="font-size:11.5px; font-weight:600; color:#B7AE9F;">studies this month</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:2px;">
+                <div style="font-size:22px; font-weight:800; color:#F2C69B;">{{ statChurchMonth }}</div>
+                <div style="font-size:11.5px; font-weight:600; color:#B7AE9F;">church visits</div>
+              </div>
+            </div>
+            <sc-for list="{{ studyCards }}" as="sc" hint-placeholder-count="4">
+              <div onClick="{{ sc.open }}" style="background:#fff; border-radius:18px; padding:15px 16px; display:flex; flex-direction:column; gap:9px; box-shadow:0 1px 2px rgba(60,45,30,0.06); margin-bottom:9px; cursor:pointer;" style-hover="background:#FFFBF4;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div style="font-size:15px; font-weight:700;">{{ sc.name }}</div>
+                  <div style="font-size:12px; font-weight:700; color:#A4906F;">{{ sc.trackLabel }}</div>
+                </div>
+                <div style="height:8px; border-radius:999px; background:#F1E9DC; overflow:hidden;">
+                  <div style="height:100%; border-radius:999px; background:#C56A3D; width:{{ sc.pct }};"></div>
+                </div>
+                <div style="font-size:12.5px; color:#8A8072; font-weight:500;">{{ sc.nextLine }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- ===== TEAM ===== -->
+        <sc-if value="{{ tabTeam }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="Team" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="font-size:26px; font-weight:800; padding-top:8px;">Team</div>
+            <div style="background:#F5EBDD; border-radius:16px; padding:13px 16px; font-size:13px; font-weight:600; color:#8A5A32; line-height:1.45;">Contacts are shared with whoever was with you when you met them. When anyone logs a call, text, or study, the whole group sees it.</div>
+            <sc-for list="{{ teammates }}" as="tm" hint-placeholder-count="2">
+              <div style="background:#fff; border-radius:18px; padding:13px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 1px 2px rgba(60,45,30,0.06); margin-bottom:9px;">
+                <div style="width:42px; height:42px; border-radius:50%; background:{{ tm.avatarBg }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px;">{{ tm.initial }}</div>
+                <div style="flex:1;">
+                  <div style="font-size:15px; font-weight:700;">{{ tm.name }}</div>
+                  <div style="font-size:12.5px; color:#8A8072; font-weight:500;">{{ tm.subLine }}</div>
+                </div>
+              </div>
+            </sc-for>
+            <div style="font-size:17px; font-weight:800; margin-top:4px;">Shared activity</div>
+            <sc-for list="{{ teamFeed }}" as="tf" hint-placeholder-count="6">
+              <div style="display:flex; gap:12px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid #EFE7D9;">
+                <div style="width:9px; height:9px; border-radius:50%; background:{{ tf.dot }}; margin-top:6px; flex-shrink:0;"></div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13.5px; font-weight:600; line-height:1.4;">{{ tf.line }}</div>
+                  <div style="font-size:12px; color:#A4906F; font-weight:600;">{{ tf.meta }}</div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ hasSample }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ removeSample }}" style="border:2px solid #EAE0CF; cursor:pointer; background:none; color:#8A8072; font-family:inherit; font-size:13px; font-weight:700; border-radius:13px; padding:11px 0; margin-top:8px;">Remove sample contacts &amp; start fresh</button>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ===== CONTACT DETAIL ===== -->
+        <sc-if value="{{ showDetail }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="Contact detail" style="position:absolute; inset:0; background:#FAF5EC; overflow-y:auto; padding:8px 18px 90px 18px; z-index:5;">
+            <div style="display:flex; flex-direction:column; gap:15px;">
+              <button onClick="{{ back }}" style="border:none; cursor:pointer; background:none; color:#C56A3D; font-family:inherit; font-size:14.5px; font-weight:700; text-align:left; padding:10px 0 0 0;">← Back</button>
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div style="width:56px; height:56px; border-radius:50%; background:{{ dAvatarBg }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:22px;">{{ dInitial }}</div>
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="font-size:22px; font-weight:800;">{{ dName }}</div>
+                    <sc-if value="{{ dStatusChip }}" hint-placeholder-val="{{ false }}">
+                      <div style="background:{{ dStatusBg }}; color:{{ dStatusFg }}; font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 9px; text-transform:uppercase; letter-spacing:0.05em;">{{ dStatusChip }}</div>
+                    </sc-if>
+                  </div>
+                  <div style="font-size:13px; color:#8A8072; font-weight:600;">{{ dPhone }}</div>
+                </div>
+                <div style="background:{{ dBadgeBg }}; color:{{ dBadgeFg }}; font-size:12px; font-weight:800; border-radius:999px; padding:5px 11px;">{{ dDaysLabel }}</div>
+              </div>
+
+              <div style="display:flex; gap:8px;">
+                <a href="{{ dTel }}" onClick="{{ dCalledNow }}" style="flex:1; text-align:center; background:#C56A3D; color:#fff; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0;" style-hover="background:#A4552F;">Call</a>
+                <a href="{{ dSms }}" onClick="{{ dTextedNow }}" style="flex:1; text-align:center; background:#C56A3D; color:#fff; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0;" style-hover="background:#A4552F;">Text</a>
+                <button onClick="{{ dLogSomething }}" style="flex:1.4; border:none; cursor:pointer; background:#3F3A32; color:#F7F2E9; font-family:inherit; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0;">Log something</button>
+              </div>
+
+              <sc-if value="{{ pendingPrompt }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#FFF3E4; border:2px solid #EFC9A4; border-radius:16px; padding:13px 15px; display:flex; flex-direction:column; gap:10px;">
+                  <div style="font-size:13.5px; font-weight:700; color:#8A5A32; line-height:1.4;">{{ pendingPrompt }}</div>
+                  <div style="display:flex; gap:8px;">
+                    <button onClick="{{ pendingLogIt }}" style="flex:1; border:none; cursor:pointer; background:#C56A3D; color:#fff; font-family:inherit; font-size:13px; font-weight:800; border-radius:11px; padding:9px 0;">Log it</button>
+                    <button onClick="{{ pendingDismiss }}" style="flex:1; border:none; cursor:pointer; background:#F5EBDD; color:#8A5A32; font-family:inherit; font-size:13px; font-weight:700; border-radius:11px; padding:9px 0;">Not now</button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ dNextStudy }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#3F3A32; border-radius:14px; padding:12px 15px; font-size:13px; font-weight:700; color:#F2C69B;">{{ dNextStudy }}</div>
+              </sc-if>
+
+              <div style="background:#F5EBDD; border-radius:14px; padding:11px 14px; font-size:12.5px; font-weight:600; color:#8A5A32; line-height:1.45;">{{ dMetLine }}</div>
+              <sc-for list="{{ dTracks }}" as="dt" hint-placeholder-count="1">
+                <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:4px;">
+                  <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                    <div style="font-size:13px; font-weight:800;">{{ dt.label }}</div>
+                    <div style="font-size:12px; font-weight:700; color:#A4906F;">{{ dt.progressLabel }}</div>
+                  </div>
+                  <div style="height:8px; border-radius:999px; background:#F1E9DC; overflow:hidden;">
+                    <div style="height:100%; border-radius:999px; background:#C56A3D; width:{{ dt.pct }};"></div>
+                  </div>
+                  <div style="font-size:12.5px; color:#8A8072; font-weight:500;">{{ dt.nextLine }}</div>
+                </div>
+              </sc-for>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <sc-for list="{{ dStats }}" as="st" hint-placeholder-count="6">
+                  <div style="background:#fff; border-radius:14px; padding:10px 13px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 2px rgba(60,45,30,0.05);">
+                    <div style="font-size:12px; font-weight:600; color:#8A8072;">{{ st.label }}</div>
+                    <div style="font-size:16px; font-weight:800; color:{{ st.color }};">{{ st.n }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size:16px; font-weight:800;">History</div>
+              <sc-for list="{{ dTimeline }}" as="ev" hint-placeholder-count="5">
+                <div style="display:flex; gap:12px; align-items:flex-start; padding:9px 2px; border-bottom:1px solid #EFE7D9;">
+                  <div style="width:9px; height:9px; border-radius:50%; background:{{ ev.dot }}; margin-top:6px; flex-shrink:0;"></div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:13.5px; font-weight:600; line-height:1.4;">{{ ev.line }}</div>
+                    <sc-if value="{{ ev.note }}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size:12.5px; color:#8A8072; font-style:italic; line-height:1.4;">"{{ ev.note }}"</div>
+                    </sc-if>
+                    <div style="font-size:12px; color:#A4906F; font-weight:600;">{{ ev.meta }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- toast -->
+      <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:20px; right:20px; bottom:100px; background:#3F3A32; color:#F7F2E9; border-radius:14px; padding:13px 16px; font-size:13.5px; font-weight:700; text-align:center; z-index:20; box-shadow:0 8px 24px rgba(40,30,15,0.25);">{{ toast }}</div>
+      </sc-if>
+
+      <!-- tab bar -->
+      <div style="position:absolute; left:0; right:0; bottom:0; background:rgba(250,245,236,0.92); backdrop-filter:blur(12px); border-top:1px solid #EDE3D2; display:flex; padding:8px 6px 22px 6px; z-index:10;">
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="5">
+          <button onClick="{{ tb.go }}" style="flex:1; border:none; cursor:pointer; background:none; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 0;">
+            <div style="width:34px; height:24px; border-radius:8px; background:{{ tb.pillBg }}; display:flex; align-items:center; justify-content:center;">
+              <div style="width:8px; height:8px; border-radius:{{ tb.dotRadius }}; background:{{ tb.dotColor }};"></div>
+            </div>
+            <div style="font-size:10.5px; font-weight:800; color:{{ tb.fg }};">{{ tb.label }}</div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </x-import>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reminderDays&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 7, &quot;min&quot;: 2, &quot;max&quot;: 14, &quot;step&quot;: 1, &quot;unit&quot;: &quot;days&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  state = {
+    contacts: null,
+    tab: "today",
+    selId: null,
+    q: "",
+    draft: this.emptyDraft(),
+    pending: null, // {cid, kind:'call'|'text'}
+    toast: null,
+    addOpen: false,
+    addDraft: { name: "", phone: "", metAt: "", metWith: [] }
+  };
+
+  emptyDraft() {
+    return { cid: null, action: null, outcome: null, mode: "in_person", track: "ea", subjects: [], response: null, note: "", schedDate: "", schedTime: "18:00" };
+  }
+
+  componentDidMount() {
+    this._storeKey = "bible-contact-tracker-v1";
+    const seed = () => {
+      if (window.SEED_CONTACTS && window.CURRICULA) {
+        let contacts = null;
+        try {
+          const saved = JSON.parse(localStorage.getItem(this._storeKey) || "null");
+          if (saved && Array.isArray(saved.contacts)) contacts = saved.contacts;
+        } catch (e) {}
+        this.setState({ contacts: contacts || JSON.parse(JSON.stringify(window.SEED_CONTACTS)) });
+      } else { setTimeout(seed, 100); }
+    };
+    seed();
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.contacts && prevState && this.state.contacts !== prevState.contacts) {
+      try { localStorage.setItem(this._storeKey, JSON.stringify({ contacts: this.state.contacts })); } catch (e) {}
+    }
+  }
+
+  cur() { return window.CURRICULA || { ea: { name: "Elohim Academy", short: "EA", lessons: [] } }; }
+  trackKeys() { return Object.keys(this.cur()); }
+  doneFor(c, k) { return (c.completed && c.completed[k]) || []; }
+  daysAgo(iso) { return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)); }
+
+  lastDays(c) {
+    const dates = c.log.map(e => e.date).concat([c.metDate]);
+    return Math.min(...dates.map(d => this.daysAgo(d)));
+  }
+
+  stats(c) {
+    const s = { calls: 0, noAnswer: 0, texts: 0, noReply: 0, calledBack: 0, textedBack: 0, sIn: 0, sVirt: 0, met: 0, church: 0 };
+    c.log.forEach(e => {
+      if (e.t === "call") {
+        if (e.outcome === "they_called") s.calledBack++;
+        else { s.calls++; if (e.outcome === "no_answer") s.noAnswer++; }
+      }
+      if (e.t === "text") {
+        if (e.outcome === "they_texted") s.textedBack++;
+        else { s.texts++; if (e.outcome === "no_reply") s.noReply++; }
+      }
+      if (e.t === "study") { e.mode === "virtual" ? s.sVirt++ : s.sIn++; }
+      if (e.t === "visit") s.met++;
+      if (e.t === "church") s.church++;
+    });
+    return s;
+  }
+
+  badge(days) {
+    if (days <= 3) return { bg: "#E4EFE2", fg: "#4E7A54" };
+    if (days <= 7) return { bg: "#F6ECD6", fg: "#A07A2E" };
+    return { bg: "#F6DFD6", fg: "#B05B4C" };
+  }
+
+  avatarBg(name) {
+    const hues = ["#C56A3D", "#7A9464", "#64868F", "#B08A4E", "#9A6B8C", "#5B8467"];
+    let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    return hues[h % hues.length];
+  }
+
+  respTag(e) { return e.response ? " · response " + e.response + "/5" : ""; }
+
+  subjectsLabel(subjects) {
+    const cu = this.cur();
+    const list = subjects || [];
+    if (!list.length) return "";
+    const byK = {};
+    list.forEach(s => { (byK[s.k] = byK[s.k] || []).push(s.n); });
+    return Object.keys(byK).map(k => {
+      const tr = cu[k] || { short: k, lessons: [] };
+      const nums = byK[k].sort((a, b) => a - b);
+      const label = tr.short + " #" + nums.join(", #");
+      if (list.length === 1) {
+        const t = tr.lessons[nums[0] - 1];
+        return label + (t ? " " + t : "");
+      }
+      return label;
+    }).join(" + ");
+  }
+
+  eventLine(e, c, withName) {
+    const who = e.by === "You" ? "You" : e.by;
+    const nm = withName ? " " + c.name : "";
+    switch (e.t) {
+      case "call":
+        if (e.outcome === "they_called") return c.name + " called back";
+        return who + " called" + nm + (e.outcome === "answered" ? " — answered" : " — no answer");
+      case "text":
+        if (e.outcome === "they_texted") return c.name + " texted back";
+        return who + " texted" + nm + (e.outcome === "replied" ? " — they replied" : " — no reply");
+      case "study": return who + " studied " + this.subjectsLabel(e.subjects) + (withName ? " with " + c.name : "") + (e.mode === "virtual" ? " (virtual)" : " (in person)");
+      case "visit": return who + " met" + (withName ? " " + c.name : "") + " in person";
+      case "church": return c.name + " came to church";
+      case "schedule": return who + " scheduled a study" + (withName ? " with " + c.name : "") + (e.subjects && e.subjects.length ? " — " + this.subjectsLabel(e.subjects) : "") + " for " + this.fmtWhen(e.when);
+      case "status": return e.status === "dnc" ? (who + " marked" + nm + " Do Not Contact") : (who + " marked" + nm + " for Follow Up");
+      default: return "";
+    }
+  }
+
+  fmtWhen(iso) {
+    const dt = new Date(iso);
+    return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " " + dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+
+  eventDot(e) {
+    if (e.t === "study" || e.t === "schedule") return "#C56A3D";
+    if (e.t === "church") return "#4E9963";
+    if (e.t === "status") return e.status === "dnc" ? "#B05B4C" : "#C08A3E";
+    if (e.outcome === "they_called" || e.outcome === "they_texted") return "#4E9963";
+    if (e.outcome === "no_answer" || e.outcome === "no_reply") return "#B05B4C";
+    return "#B8A88E";
+  }
+
+  daysLabel(d) { return d === 0 ? "today" : d + "d"; }
+
+  nextIn(c, k) {
+    const done = this.doneFor(c, k);
+    return (done.length ? Math.max(...done) : 0) + 1;
+  }
+
+  contactTracks(c) {
+    const withProgress = this.trackKeys().filter(k => this.doneFor(c, k).length > 0);
+    return withProgress.length ? withProgress : ["ea"];
+  }
+
+  progressSummary(c) {
+    const cu = this.cur();
+    const parts = this.trackKeys()
+      .filter(k => this.doneFor(c, k).length > 0)
+      .map(k => cu[k].short + " " + this.doneFor(c, k).length + "/" + cu[k].lessons.length);
+    return parts.length ? parts.join(" · ") : "not started";
+  }
+
+  openLog(cid, action, outcome) {
+    const c = (this.state.contacts || []).find(x => x.id === cid);
+    const track = c ? this.contactTracks(c)[0] : "ea";
+    const draft = { ...this.emptyDraft(), cid, action: action || null, outcome: outcome || null, track };
+    if (c && action === "study") draft.subjects = [{ k: track, n: this.nextIn(c, track) }];
+    this.setState({ tab: "log", draft, selId: null, pending: null });
+  }
+
+  markContacted(cid, kind) {
+    this.setState({ pending: { cid, kind }, selId: cid });
+  }
+
+  showToast(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+
+  renderVals() {
+    const cs = this.state.contacts || [];
+    const cu = this.cur();
+    const reminderDays = this.props.reminderDays ?? 7;
+    const { tab, selId, q, draft, toast, pending, addOpen, addDraft } = this.state;
+    const showDetail = !!selId;
+
+    const status = (c) => c.status || "active";
+    const withDays = cs.map(c => ({ c, days: this.lastDays(c) }));
+    const telHref = (c) => "tel:" + c.phone.replace(/[^0-9+]/g, "");
+    const smsHref = (c) => "sms:" + c.phone.replace(/[^0-9+]/g, "");
+
+    // Today — scheduled studies
+    const upcoming = [];
+    cs.forEach(c => (c.scheduled || []).forEach(s => {
+      if (new Date(s.when) > new Date(Date.now() - 86400000)) upcoming.push({ c, s });
+    }));
+    upcoming.sort((a, b) => new Date(a.s.when) - new Date(b.s.when));
+    const upcomingRows = upcoming.map(({ c, s }) => {
+      const dt = new Date(s.when);
+      return {
+        month: dt.toLocaleDateString("en-US", { month: "short" }),
+        day: dt.getDate(),
+        title: c.name + " — " + (this.subjectsLabel(s.subjects) || (cu[s.track] || cu.ea).name),
+        sub: dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + (s.mode === "virtual" ? " · virtual" : " · in person"),
+        open: () => this.setState({ selId: c.id })
+      };
+    });
+
+    // Today — follow ups (follow_up status pinned first; dnc excluded)
+    const followUps = withDays
+      .filter(x => status(x.c) !== "dnc" && (x.days >= reminderDays || status(x.c) === "follow_up"))
+      .sort((a, b) => (status(b.c) === "follow_up") - (status(a.c) === "follow_up") || b.days - a.days)
+      .map(({ c, days }) => {
+        const last = c.log[0];
+        const fu = status(c) === "follow_up";
+        const b = fu ? { bg: "#F6ECD6", fg: "#A07A2E" } : this.badge(days);
+        return {
+          name: c.name, initial: c.name[0], avatarBg: this.avatarBg(c.name),
+          lastLine: last ? "Last: " + this.eventLine(last, c, false) : "No contact logged yet",
+          daysLabel: fu ? "follow up" : this.daysLabel(days), badgeBg: b.bg, badgeFg: b.fg,
+          tel: telHref(c), sms: smsHref(c),
+          open: () => this.setState({ selId: c.id }),
+          calledNow: () => this.markContacted(c.id, "call"),
+          textedNow: () => this.markContacted(c.id, "text")
+        };
+      });
+
+    const weekEvents = [], monthEvents = [];
+    cs.forEach(c => c.log.forEach(e => {
+      const da = this.daysAgo(e.date);
+      if (da < 7) weekEvents.push(e);
+      if (da < 30) monthEvents.push(e);
+    }));
+
+    // People (dnc greyed, sorted to bottom)
+    const peopleRows = withDays
+      .filter(x => x.c.name.toLowerCase().includes(q.toLowerCase()))
+      .sort((a, b) => (status(a.c) === "dnc") - (status(b.c) === "dnc") || b.days - a.days)
+      .map(({ c, days }) => {
+        const dnc = status(c) === "dnc";
+        const b = dnc ? { bg: "#E8E2D6", fg: "#8A8072" } : this.badge(days);
+        const others = c.metWith.filter(m => m !== "You");
+        return {
+          name: c.name, initial: c.name[0], avatarBg: this.avatarBg(c.name),
+          subLine: (others.length ? "with " + others.join(", ") + " · " : "") + this.progressSummary(c),
+          daysLabel: dnc ? "DNC" : this.daysLabel(days), badgeBg: b.bg, badgeFg: b.fg,
+          progressLabel: "met " + this.daysAgo(c.metDate) + "d ago",
+          opacity: dnc ? "0.55" : "1",
+          open: () => this.setState({ selId: c.id })
+        };
+      });
+
+    // Quick log
+    const ACTIONS = [
+      { k: "call", label: "Called" },
+      { k: "text", label: "Texted" },
+      { k: "study", label: "Studied" },
+      { k: "schedule", label: "Schedule a study" },
+      { k: "visit", label: "Met in person" },
+      { k: "church", label: "Came to church" },
+      { k: "follow_up", label: "Mark: Follow Up" },
+      { k: "dnc", label: "Mark: DNC" }
+    ];
+    const selStyle = (sel, danger) => ({
+      bg: sel ? (danger ? "#B05B4C" : "#C56A3D") : "#fff",
+      fg: sel ? "#fff" : "#3B342B",
+      border: sel ? (danger ? "#B05B4C" : "#C56A3D") : "#EAE0CF"
+    });
+    const draftC = cs.find(c => c.id === draft.cid);
+    const logContacts = cs.map(c => {
+      const s = selStyle(draft.cid === c.id);
+      return {
+        name: c.name, ...s,
+        pick: () => {
+          const track = this.contactTracks(c)[0];
+          const subjects = draft.action === "study" || draft.action === "schedule" ? [{ k: track, n: this.nextIn(c, track) }] : [];
+          this.setState({ draft: { ...draft, cid: c.id, track, subjects } });
+        }
+      };
+    });
+    const actions = ACTIONS.map(a => {
+      const s = selStyle(draft.action === a.k, a.k === "dnc");
+      return {
+        label: a.label, ...s,
+        pick: () => {
+          const nd = { ...draft, action: a.k, outcome: null, response: null };
+          if ((a.k === "study" || a.k === "schedule") && draftC && !draft.subjects.length) {
+            nd.subjects = [{ k: draft.track, n: this.nextIn(draftC, draft.track) }];
+          }
+          if (a.k === "schedule" && !nd.schedDate) {
+            nd.schedDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+          }
+          this.setState({ draft: nd });
+        }
+      };
+    });
+
+    const OUTCOMES = draft.action === "call"
+      ? [{ k: "answered", label: "Answered" }, { k: "no_answer", label: "No answer" }, { k: "they_called", label: "They called me" }]
+      : [{ k: "replied", label: "Replied" }, { k: "no_reply", label: "No reply" }, { k: "they_texted", label: "They texted me" }];
+    const showOutcome = draft.action === "call" || draft.action === "text";
+    const outcomes = OUTCOMES.map(o => {
+      const s = selStyle(draft.outcome === o.k);
+      return { label: o.label, ...s, pick: () => this.setState({ draft: { ...draft, outcome: o.k } }) };
+    });
+
+    const showMode = draft.action === "study" || draft.action === "schedule";
+    const modes = [{ k: "in_person", label: "In person" }, { k: "virtual", label: "Virtual" }].map(m => {
+      const s = selStyle(draft.mode === m.k);
+      return { label: m.label, ...s, pick: () => this.setState({ draft: { ...draft, mode: m.k } }) };
+    });
+
+    const showSubjects = draft.action === "study" || draft.action === "schedule";
+    const countIn = (k) => draft.subjects.filter(s => s.k === k).length;
+    const trackBtns = this.trackKeys().map(k => {
+      const active = draft.track === k;
+      const n = countIn(k);
+      return {
+        label: cu[k].short + (n ? " · " + n : ""),
+        bg: active ? "#C56A3D" : (n ? "#F1DFC9" : "#fff"),
+        fg: active ? "#fff" : "#3B342B",
+        border: active ? "#C56A3D" : (n ? "#E0C9A6" : "#EAE0CF"),
+        pick: () => this.setState({ draft: { ...draft, track: k } })
+      };
+    });
+    let subjectOptions = [];
+    if (showSubjects) {
+      const tr = cu[draft.track] || cu.ea;
+      const done = draftC ? this.doneFor(draftC, draft.track) : [];
+      subjectOptions = tr.lessons.map((t, i) => {
+        const n = i + 1;
+        const sel = draft.subjects.some(s => s.k === draft.track && s.n === n);
+        const already = done.includes(n);
+        return {
+          label: (sel ? "✓ " : "") + "#" + n + " — " + t + (already && !sel ? " (done)" : ""),
+          bg: sel ? "#C56A3D" : (already ? "#F7F1E6" : "transparent"),
+          fg: sel ? "#fff" : (already ? "#B8A88E" : "#3B342B"),
+          toggle: () => {
+            const subjects = sel
+              ? draft.subjects.filter(s => !(s.k === draft.track && s.n === n))
+              : [...draft.subjects, { k: draft.track, n }];
+            this.setState({ draft: { ...draft, subjects } });
+          }
+        };
+      });
+    }
+    const pickedLine = draft.subjects.length ? "Selected: " + this.subjectsLabel(draft.subjects) : null;
+
+    const showResponse = ["study", "visit", "church"].includes(draft.action)
+      || (draft.action === "call" && ["answered", "they_called"].includes(draft.outcome))
+      || (draft.action === "text" && ["replied", "they_texted"].includes(draft.outcome));
+    const RESP_COLORS = ["#B05B4C", "#C08A3E", "#B8A88E", "#7A9464", "#4E9963"];
+    const respBtns = [1, 2, 3, 4, 5].map(n => {
+      const sel = draft.response === n;
+      return {
+        n,
+        bg: sel ? RESP_COLORS[n - 1] : "#fff",
+        fg: sel ? "#fff" : RESP_COLORS[n - 1],
+        border: RESP_COLORS[n - 1],
+        pick: () => this.setState({ draft: { ...draft, response: sel ? null : n } })
+      };
+    });
+
+    const showSchedule = draft.action === "schedule";
+    const draftOthers = draftC ? draftC.metWith.filter(m => m !== "You") : [];
+    const draftShareLine = draftC && draftOthers.length ? draftOthers.join(" and ") + " will see this update" : null;
+
+    const canSave = draft.cid && draft.action
+      && (!showOutcome || draft.outcome)
+      && (draft.action !== "study" || draft.subjects.length > 0)
+      && (draft.action !== "schedule" || draft.schedDate);
+    const nSub = draft.subjects.length;
+    const saveLabel = draft.action === "schedule" ? "Schedule"
+      : (draft.action === "study" && nSub > 1 ? "Save " + nSub + " subjects" : "Save");
+
+    // Studies
+    const studyCards = [];
+    cs.forEach(c => {
+      if (status(c) === "dnc") return;
+      this.contactTracks(c).forEach(k => {
+        const tr = cu[k];
+        const done = this.doneFor(c, k).length, total = tr.lessons.length;
+        const next = this.nextIn(c, k);
+        studyCards.push({
+          name: c.name, trackLabel: tr.name + " · " + done + "/" + total,
+          pct: Math.round((done / Math.max(1, total)) * 100) + "%",
+          nextLine: next <= total ? "Next: #" + next + " " + (tr.lessons[next - 1] || "Subject " + next) : "Course complete!",
+          open: () => this.setState({ selId: c.id })
+        });
+      });
+    });
+
+    // Team
+    const team = window.SEED_TEAM || ["You", "Sky"];
+    // Add contact
+    const setAd = (k) => (ev) => this.setState({ addDraft: { ...addDraft, [k]: ev.target.value } });
+    const adMates = team.filter(t => t !== "You").map(t => {
+      const sel = addDraft.metWith.includes(t);
+      const s = selStyle(sel);
+      return { name: t, ...s, pick: () => this.setState({ addDraft: { ...addDraft, metWith: sel ? addDraft.metWith.filter(x => x !== t) : [...addDraft.metWith, t] } }) };
+    });
+    const adCanSave = addDraft.name.trim().length > 0;
+    const hasSample = cs.some(c => /^c\d$/.test(c.id));
+    const teammates = team.filter(t => t !== "You").map(t => {
+      const shared = cs.filter(c => c.metWith.includes(t)).length;
+      return { name: t, initial: t[0], avatarBg: this.avatarBg(t), subLine: shared + " shared contact" + (shared === 1 ? "" : "s") };
+    });
+    const feed = [];
+    cs.forEach(c => c.log.forEach(e => feed.push({ e, c })));
+    feed.sort((a, b) => new Date(b.e.date) - new Date(a.e.date));
+    const teamFeed = feed.slice(0, 12).map(({ e, c }) => ({
+      line: this.eventLine(e, c, true),
+      meta: this.daysLabel(this.daysAgo(e.date)) + (this.daysAgo(e.date) ? " ago" : "") + this.respTag(e) + " · shared with " + (c.metWith.filter(m => m !== e.by).join(", ") || "just you"),
+      dot: this.eventDot(e)
+    }));
+
+    // Detail
+    let d = {};
+    if (showDetail) {
+      const c = cs.find(x => x.id === selId);
+      if (c) {
+        const s = this.stats(c);
+        const days = this.lastDays(c);
+        const b = this.badge(days);
+        const others = c.metWith.filter(m => m !== "You");
+        const st = status(c);
+        const nextSched = (c.scheduled || []).filter(x => new Date(x.when) > new Date(Date.now() - 86400000))
+          .sort((a, b2) => new Date(a.when) - new Date(b2.when))[0];
+        const isPending = pending && pending.cid === c.id;
+        d = {
+          dName: c.name, dInitial: c.name[0], dAvatarBg: this.avatarBg(c.name), dPhone: c.phone || "no phone yet",
+          dStatusChip: st === "dnc" ? "DNC" : (st === "follow_up" ? "Follow up" : null),
+          dStatusBg: st === "dnc" ? "#F6DFD6" : "#F6ECD6",
+          dStatusFg: st === "dnc" ? "#B05B4C" : "#A07A2E",
+          dDaysLabel: days === 0 ? "today" : days + "d since contact", dBadgeBg: b.bg, dBadgeFg: b.fg,
+          dTel: telHref(c), dSms: smsHref(c),
+          dCalledNow: () => this.markContacted(c.id, "call"),
+          dTextedNow: () => this.markContacted(c.id, "text"),
+          pendingPrompt: isPending ? ("Just " + (pending.kind === "call" ? "called" : "texted") + " " + c.name + "? Log what happened while it's fresh.") : null,
+          pendingLogIt: () => this.openLog(c.id, pending ? pending.kind : "call"),
+          pendingDismiss: () => this.setState({ pending: null }),
+          dNextStudy: nextSched ? ("Next study: " + this.fmtWhen(nextSched.when) + (nextSched.subjects && nextSched.subjects.length ? " — " + this.subjectsLabel(nextSched.subjects) : "")) : null,
+          dMetLine: "Met " + this.daysAgo(c.metDate) + " days ago at " + c.metAt + (others.length ? " · shared with " + others.join(", ") : " · only you"),
+          dTracks: this.contactTracks(c).map(k => {
+            const tr = cu[k];
+            const done = this.doneFor(c, k).length, total = tr.lessons.length;
+            const next = this.nextIn(c, k);
+            return {
+              label: tr.name,
+              progressLabel: done + " of " + total,
+              pct: Math.round((done / Math.max(1, total)) * 100) + "%",
+              nextLine: next <= total ? "Next: #" + next + " " + (tr.lessons[next - 1] || "Subject " + next) : "Course complete!"
+            };
+          }),
+          dStats: [
+            { label: "Calls made", n: s.calls, color: "#3B342B" },
+            { label: "No answer", n: s.noAnswer, color: s.noAnswer ? "#B05B4C" : "#B8A88E" },
+            { label: "Texts sent", n: s.texts, color: "#3B342B" },
+            { label: "No reply", n: s.noReply, color: s.noReply ? "#B05B4C" : "#B8A88E" },
+            { label: "They called", n: s.calledBack, color: s.calledBack ? "#4E9963" : "#B8A88E" },
+            { label: "They texted", n: s.textedBack, color: s.textedBack ? "#4E9963" : "#B8A88E" },
+            { label: "Studies · in person", n: s.sIn, color: "#C56A3D" },
+            { label: "Studies · virtual", n: s.sVirt, color: "#C56A3D" },
+            { label: "Met in person", n: s.met, color: "#3B342B" },
+            { label: "Came to church", n: s.church, color: s.church ? "#4E9963" : "#B8A88E" }
+          ],
+          dTimeline: c.log.map(e => ({
+            line: this.eventLine(e, c, false),
+            note: e.note || null,
+            meta: "by " + e.by + " · " + this.daysLabel(this.daysAgo(e.date)) + (this.daysAgo(e.date) ? " ago" : "") + this.respTag(e),
+            dot: this.eventDot(e)
+          })),
+          dLogSomething: () => this.openLog(c.id, null)
+        };
+      }
+    }
+
+    const TABS = [
+      { k: "today", label: "Today" }, { k: "people", label: "People" }, { k: "log", label: "Log" },
+      { k: "studies", label: "Studies" }, { k: "team", label: "Team" }
+    ];
+    const tabs = TABS.map(t => {
+      const sel = tab === t.k && !showDetail;
+      return {
+        label: t.label,
+        pillBg: sel ? "#F1DFC9" : "transparent",
+        dotColor: sel ? "#C56A3D" : "#C9BCA5",
+        dotRadius: t.k === "log" ? "2px" : "50%",
+        fg: sel ? "#3B342B" : "#A4906F",
+        go: () => this.setState({ tab: t.k, selId: null })
+      };
+    });
+
+    const hour = new Date().getHours();
+    return {
+      todayDate: new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
+      greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      statStudiesWeek: weekEvents.filter(e => e.t === "study").length,
+      statReachWeek: weekEvents.filter(e => e.t === "call" || e.t === "text").length,
+      statContacts: cs.length,
+      hasUpcoming: upcomingRows.length > 0, upcoming: upcomingRows,
+      followUps, noFollowUps: cs.length > 0 && followUps.length === 0,
+      followUpHint: reminderDays + "+ days quiet",
+      peopleRows, q,
+      setQ: (ev) => this.setState({ q: ev.target.value }),
+      noContacts: !!this.state.contacts && cs.length === 0,
+      addOpen,
+      toggleAdd: () => this.setState({ addOpen: !addOpen }),
+      addBtnLabel: addOpen ? "Cancel" : "+ Add",
+      addBtnBg: addOpen ? "#F1E9DC" : "#C56A3D",
+      addBtnFg: addOpen ? "#8A5A32" : "#fff",
+      adName: addDraft.name, setAdName: setAd("name"),
+      adPhone: addDraft.phone, setAdPhone: setAd("phone"),
+      adMetAt: addDraft.metAt, setAdMetAt: setAd("metAt"),
+      hasMates: adMates.length > 0, adMates,
+      adDisabled: !adCanSave,
+      adSaveBg: adCanSave ? "#C56A3D" : "#D9CBB4",
+      saveContact: () => {
+        if (!adCanSave) return;
+        const nc2 = {
+          id: "u" + Date.now(), name: addDraft.name.trim(), phone: addDraft.phone.trim(),
+          metWith: ["You", ...addDraft.metWith], metAt: addDraft.metAt.trim() || "outreach",
+          metDate: new Date().toISOString(), status: "active", completed: {}, scheduled: [], log: []
+        };
+        this.setState({ contacts: [nc2, ...cs], addOpen: false, addDraft: { name: "", phone: "", metAt: "", metWith: [] }, selId: nc2.id });
+        this.showToast("Added " + nc2.name);
+      },
+      hasSample,
+      removeSample: () => {
+        this.setState({ contacts: cs.filter(c => !/^c\d$/.test(c.id)), selId: null });
+        this.showToast("Sample contacts removed");
+      },
+      logContacts, actions,
+      showOutcome, outcomes, showMode, modes, showSubjects, trackBtns, subjectOptions, pickedLine,
+      showResponse, respBtns, showSchedule,
+      schedDate: draft.schedDate, schedTime: draft.schedTime,
+      setSchedDate: (ev) => this.setState({ draft: { ...draft, schedDate: ev.target.value } }),
+      setSchedTime: (ev) => this.setState({ draft: { ...draft, schedTime: ev.target.value } }),
+      draftNote: draft.note,
+      setNote: (ev) => this.setState({ draft: { ...draft, note: ev.target.value } }),
+      draftShareLine,
+      saveDisabled: !canSave,
+      saveBg: canSave ? "#C56A3D" : "#D9CBB4",
+      saveLabel,
+      saveLog: () => {
+        if (!canSave) return;
+        const entry = { date: new Date().toISOString(), by: "You" };
+        if (draft.note) entry.note = draft.note;
+        if (draft.response) entry.response = draft.response;
+        let toastMsg = "Logged";
+        const a = draft.action;
+        if (a === "call" || a === "text") { entry.t = a; entry.outcome = draft.outcome; }
+        else if (a === "study") { entry.t = "study"; entry.mode = draft.mode; entry.subjects = [...draft.subjects]; }
+        else if (a === "visit" || a === "church") entry.t = a;
+        else if (a === "schedule") {
+          entry.t = "schedule"; entry.mode = draft.mode; entry.subjects = [...draft.subjects];
+          entry.when = new Date(draft.schedDate + "T" + (draft.schedTime || "18:00")).toISOString();
+          toastMsg = "Study scheduled";
+        }
+        else if (a === "follow_up" || a === "dnc") {
+          entry.t = "status"; entry.status = a;
+          toastMsg = a === "dnc" ? "Marked Do Not Contact" : "Marked for Follow Up";
+        }
+        const nc = cs.map(c => {
+          if (c.id !== draft.cid) return c;
+          let completed = c.completed || {};
+          if (entry.t === "study") {
+            entry.subjects.forEach(su => {
+              const cur2 = completed[su.k] || [];
+              if (!cur2.includes(su.n)) completed = { ...completed, [su.k]: [...cur2, su.n].sort((x, y) => x - y) };
+            });
+          }
+          const scheduled = entry.t === "schedule"
+            ? [...(c.scheduled || []), { when: entry.when, mode: entry.mode, subjects: entry.subjects }]
+            : c.scheduled;
+          const st2 = entry.t === "status" ? entry.status : c.status;
+          return { ...c, completed, scheduled, status: st2, log: [entry, ...c.log] };
+        });
+        this.setState({ contacts: nc, draft: this.emptyDraft(), selId: draft.cid, tab: "people", pending: null });
+        this.showToast(draftShareLine ? toastMsg + " — " + draftShareLine.toLowerCase() : toastMsg);
+      },
+      studyCards,
+      statStudiesMonth: monthEvents.filter(e => e.t === "study").length,
+      statChurchMonth: monthEvents.filter(e => e.t === "church").length,
+      teammates, teamFeed,
+      showDetail, back: () => this.setState({ selId: null, pending: null }),
+      ...d,
+      tabs, toast,
+      tabToday: tab === "today" && !showDetail,
+      tabPeople: tab === "people" && !showDetail,
+      tabLog: tab === "log" && !showDetail,
+      tabStudies: tab === "studies" && !showDetail,
+      tabTeam: tab === "team" && !showDetail
+    };
+  }
+}
+</script>
+</body>
+</html>
