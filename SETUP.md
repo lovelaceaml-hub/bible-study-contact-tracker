@@ -1,5 +1,15 @@
 # Turning on team sync (Supabase)
 
+> **Already done for this project's live deployment.** The production site at
+> <https://bible-study-contact-tracker.vercel.app> is connected to the Supabase
+> project **Preaching** (`hbhkvdbexlewjepwpzhz`, us-east-1) with the schema in
+> [`supabase/schema.sql`](./supabase/schema.sql) applied — steps 1, 2, and 4
+> below are complete. One optional finishing touch remains: add the live URL to
+> **Authentication → URL Configuration → Redirect URLs** in the Supabase
+> dashboard so magic-link sign-in returns to the app (the 6-digit code flow
+> works without it). Follow the full walkthrough below only if you're standing
+> up a *separate* copy.
+
 The app runs great with **no setup** — data lives in the browser on one device.
 To let teammates on different phones share the same contacts and see each
 other's activity live, connect a free Supabase project. It takes ~5 minutes.

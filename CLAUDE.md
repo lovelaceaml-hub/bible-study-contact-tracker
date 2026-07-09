@@ -147,6 +147,25 @@ supabase/schema.sql     # tables, RLS, group RPCs, realtime publication (idempot
   Course titles trace back to the user's "Bible Study Tracker" spreadsheet (see
   the comment atop `curricula.ts`).
 
+## Live deployment (provisioned infrastructure)
+
+The app is deployed and running — don't re-provision from scratch:
+
+- **Production:** <https://bible-study-contact-tracker.vercel.app> — Vercel
+  project `bible-study-contact-tracker` (team `lvzion`), framework Vite,
+  deployed from a direct file upload (not yet git-connected).
+- **Backend:** Supabase project **Preaching** (`hbhkvdbexlewjepwpzhz`,
+  us-east-1). `supabase/schema.sql` is applied in full (migration
+  `bible_study_contact_tracker_schema`); RLS, group RPCs, and realtime are
+  live. The build bakes in the project URL + anon key via `.env.production`
+  at deploy time (not committed — see `.env.example` for the shape).
+- **Known gap:** the current production deployment omits the four PNG icons
+  (`public/apple-touch-icon.png`, `public/icons/*.png`) — the SVG favicon
+  works, but Add-to-Home-Screen uses a generic icon. Connecting the GitHub
+  repo to the Vercel project (dashboard → project → Settings → Git) fixes
+  this permanently and enables auto-deploy on push.
+- Full record and team first-run checklist: `DEPLOYMENT.md`.
+
 ## Environment
 
 Copy `.env.example` to `.env.local`. **Both** `VITE_SUPABASE_URL` and

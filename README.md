@@ -8,6 +8,11 @@ Built as an installable **PWA** (React + Vite + TypeScript). It works fully
 offline on a single device out of the box, and turns into a real-time,
 multi-phone team app when you connect Supabase.
 
+> **🟢 Live now: <https://bible-study-contact-tracker.vercel.app>** — deployed
+> to Vercel production in team-sync mode, backed by a provisioned Supabase
+> project. Open it on your phone, sign in with your email, and start a team.
+> Details in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+
 > This is the production implementation of a design prototyped in Claude Design.
 > The original design bundle (chat transcripts + HTML prototypes) is preserved
 > under [`chats/`](./chats) and [`project/`](./project) for reference.
@@ -58,6 +63,10 @@ npm run typecheck    # types only
 ```
 
 ## Turn on team sync
+
+**Already done for the live deployment** — the production site above is wired
+to a Supabase backend with the schema applied, so sign-in, teams, and live sync
+work out of the box. The steps below are for running your *own* copy.
 
 To let teammates on different phones share the same contacts, connect a free
 Supabase project — see **[SETUP.md](./SETUP.md)** for the 5-minute walkthrough.

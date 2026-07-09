@@ -34,6 +34,27 @@ Both set ⇒ the app boots in **team-sync mode** (sign-in screen, groups,
 realtime). The anon key is a publishable key — safe in the browser, since
 row-level security scopes all data access to the signed-in user's group.
 
+## Deployment record & verification (2026-07-09)
+
+- Deployed via direct file upload to Vercel (deployment
+  `dpl_4ZBiHxPxLgezv5dCDPMwg8qRWwfC`, team `lvzion`, region `iad1`);
+  build completed clean in ~35s, framework auto-detected as Vite.
+- **Verified:** site serves 200; `manifest.webmanifest` valid;
+  service worker (`sw.js`, Workbox precache) live; production JS bundle
+  contains the Supabase URL + anon key, deterministically confirming the
+  app boots in **team-sync mode** (sign-in screen, not local mode).
+- **Known gap:** the four PNG icons (`apple-touch-icon.png`,
+  `icons/icon-192.png`, `icons/icon-512*.png`) are not in this deployment —
+  the SVG favicon works, but Add-to-Home-Screen shows a generic icon.
+- **Recommended next step (one-time, ~2 min):** connect the GitHub repo to
+  the Vercel project (vercel.com → `bible-study-contact-tracker` →
+  Settings → Git → connect `lovelaceaml-hub/bible-study-contact-tracker`,
+  and add the two `VITE_SUPABASE_*` env vars under Settings → Environment
+  Variables). This restores the icons and auto-deploys every push.
+- **Optional:** add `https://bible-study-contact-tracker.vercel.app` to
+  Supabase **Authentication → URL Configuration → Redirect URLs** so
+  magic-link sign-in returns to the app (the 6-digit code works without it).
+
 ## First-run checklist for the team
 
 1. Open the production URL and sign in with your email (6-digit code).
