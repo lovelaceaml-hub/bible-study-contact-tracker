@@ -1,41 +1,62 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from '../supabase'
-import type { AddDraft, Contact, LogEntry } from '../types'
+import type { AddDraft, Contact, LogEntry, Member } from '../types'
 import { applyEntry, contactFromDraft } from '../reducer'
-import type { GroupChoice, Store, StoreState } from './types'
+import type { Store, StoreState } from './types'
 
 interface ContactRow {
   id: string
-  group_id: string
-  data: Omit<Contact, 'id'>
+  owner_id: string
+  data: Omit<Contact, 'id' | 'ownerId' | 'ownerName' | 'partners'>
 }
 
-const rowToContact = (r: ContactRow): Contact => ({ id: r.id, ...r.data })
+interface ProfileRow {
+  id: string
+  display_name: string | null
+  group_id: string | null
+}
+
+interface ShareRow {
+  contact_id: string
+  user_id: string
+}
 
 const msg = (e: unknown) => (e instanceof Error && e.message ? e.message : String(e))
 
+/** Strip the synced-only fields so they never leak into the jsonb payload. */
+const toRowData = (c: Contact) => {
+  const { id: _id, ownerId: _o, ownerName: _n, partners: _p, ...data } = c
+  void _id
+  void _o
+  void _n
+  void _p
+  return data
+}
+
 /** Real cross-phone backend: Supabase Postgres + Auth + realtime.
  *
- *  A contact is stored as one row whose `data` jsonb column holds the whole
- *  Contact object (minus id). This keeps the app's rich nested shape (log,
- *  completed, scheduled, metWith) intact and lets a single realtime channel on
- *  the `contacts` table keep every teammate's phone live. Writes are
+ *  A contact is one row owned by one member; its `data` jsonb column holds the
+ *  whole Contact object. Row-level security decides visibility: the owner,
+ *  everyone in the owner's group, and any preaching partners added in
+ *  `contact_shares`. The client just selects everything it's allowed to see
+ *  and subscribes to changes — the database does the scoping. Writes are
  *  whole-row (last-write-wins per contact) — fine for a small ministry team.
  */
 export class SupabaseStore implements Store {
   supportsAuth = true
   supportsSamples = false
+  supportsSharing = true
 
   private state: StoreState = {
     status: 'connecting',
     loading: true,
     contacts: [],
     team: [],
+    members: [],
     me: '',
   }
   private subs = new Set<() => void>()
   private channel: RealtimeChannel | null = null
-  private groupId: string | null = null
   private uid: string | null = null
 
   constructor() {
@@ -88,60 +109,92 @@ export class SupabaseStore implements Store {
       .eq('id', user.id)
       .maybeSingle()
 
-    if (!profile || !profile.display_name || !profile.group_id) {
+    // A display name is all that's required — groups are optional.
+    if (!profile || !profile.display_name) {
       this.set({ status: 'onboarding', loading: false, email: user.email ?? undefined })
       return
     }
 
-    this.groupId = profile.group_id
-    const { data: group } = await sb
-      .from('groups')
-      .select('name, invite_code')
-      .eq('id', profile.group_id)
-      .maybeSingle()
-
-    this.set({
-      me: profile.display_name,
-      email: user.email ?? undefined,
-      groupName: group?.name,
-      inviteCode: group?.invite_code,
-    })
+    this.set({ me: profile.display_name, uid: user.id, email: user.email ?? undefined })
     await this.loadData()
     this.subscribeRealtime()
     this.set({ status: 'ready', loading: false })
   }
 
+  /** Fetch everything RLS lets this member see: their own contacts, their
+   *  groupmates' contacts, and contacts shared with them as a partner. */
   private async loadData() {
     const sb = this.sb()
-    if (!this.groupId) return
-    const [{ data: rows }, { data: members }] = await Promise.all([
-      sb.from('contacts').select('id, group_id, data').eq('group_id', this.groupId),
-      sb.from('profiles').select('display_name').eq('group_id', this.groupId),
+    if (!this.uid) return
+    const [{ data: rows }, { data: profs }, { data: shares }] = await Promise.all([
+      sb.from('contacts').select('id, owner_id, data'),
+      sb.from('profiles').select('id, display_name, group_id'),
+      sb.from('contact_shares').select('contact_id, user_id'),
     ])
-    const contacts = (rows as ContactRow[] | null)?.map(rowToContact) ?? []
-    // Newest activity first — mirror the design's implicit ordering.
+
+    const profiles = (profs as ProfileRow[] | null) ?? []
+    const nameOf = new Map(profiles.map((p) => [p.id, p.display_name || 'Member']))
+    const myGroupId = profiles.find((p) => p.id === this.uid)?.group_id ?? null
+
+    const shareRows = (shares as ShareRow[] | null) ?? []
+    const partnersByContact = new Map<string, Member[]>()
+    for (const s of shareRows) {
+      const list = partnersByContact.get(s.contact_id) ?? []
+      list.push({ id: s.user_id, name: nameOf.get(s.user_id) || 'Member' })
+      partnersByContact.set(s.contact_id, list)
+    }
+
+    const contacts = ((rows as ContactRow[] | null) ?? []).map(
+      (r): Contact => ({
+        id: r.id,
+        ...r.data,
+        ownerId: r.owner_id,
+        ownerName: nameOf.get(r.owner_id) || 'Member',
+        partners: partnersByContact.get(r.id) ?? [],
+      }),
+    )
     contacts.sort((a, b) => a.name.localeCompare(b.name))
-    const team = (members as { display_name: string }[] | null)?.map((m) => m.display_name) ?? []
-    // Ensure the current user sorts first in the team list.
-    team.sort((a, b) => (a === this.state.me ? -1 : b === this.state.me ? 1 : a.localeCompare(b)))
-    this.set({ contacts, team })
+
+    // Group roster (with me first) — empty when not in a group.
+    const members: Member[] = myGroupId
+      ? profiles
+          .filter((p) => p.group_id === myGroupId)
+          .map((p) => ({ id: p.id, name: p.display_name || 'Member' }))
+      : [{ id: this.uid, name: this.state.me }]
+    members.sort((a, b) => (a.id === this.uid ? -1 : b.id === this.uid ? 1 : a.name.localeCompare(b.name)))
+
+    let groupName: string | undefined
+    let inviteCode: string | undefined
+    if (myGroupId) {
+      const { data: group } = await sb
+        .from('groups')
+        .select('name, invite_code')
+        .eq('id', myGroupId)
+        .maybeSingle()
+      groupName = group?.name
+      inviteCode = group?.invite_code
+    }
+
+    this.set({
+      contacts,
+      members,
+      team: members.map((m) => m.name),
+      groupName,
+      inviteCode,
+    })
   }
 
   private subscribeRealtime() {
-    if (this.channel || !this.groupId) return
+    if (this.channel || !this.uid) return
     const sb = this.sb()
+    // No client-side filter: row-level security already scopes which change
+    // events this member receives. Any relevant change just triggers a reload.
+    const reload = () => void this.loadData()
     this.channel = sb
-      .channel('group-' + this.groupId)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'contacts', filter: 'group_id=eq.' + this.groupId },
-        () => void this.loadData(),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'profiles', filter: 'group_id=eq.' + this.groupId },
-        () => void this.loadData(),
-      )
+      .channel('member-' + this.uid)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contacts' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_shares' }, reload)
       .subscribe()
   }
 
@@ -176,42 +229,80 @@ export class SupabaseStore implements Store {
     const sb = this.sb()
     this.channel?.unsubscribe()
     this.channel = null
-    this.groupId = null
     await sb.auth.signOut()
-    this.set({ status: 'signed_out', loading: false, contacts: [], team: [], me: '' })
+    this.set({ status: 'signed_out', loading: false, contacts: [], team: [], members: [], me: '' })
   }
 
-  async completeOnboarding(displayName: string, group: GroupChoice) {
+  async completeOnboarding(displayName: string) {
     const sb = this.sb()
     if (!this.uid) throw new Error('Not signed in')
     const name = displayName.trim()
     if (!name) throw new Error('Please enter your name')
-
-    const { error: upErr } = await sb
-      .from('profiles')
-      .upsert({ id: this.uid, display_name: name })
-    if (upErr) throw upErr
-
-    if (group.kind === 'create') {
-      const { error } = await sb.rpc('create_group', { p_name: group.name.trim() || 'My Team' })
-      if (error) throw error
-    } else {
-      const { error } = await sb.rpc('join_group', { p_code: group.code.trim().toUpperCase() })
-      if (error) throw error
-    }
+    const { error } = await sb.from('profiles').upsert({ id: this.uid, display_name: name })
+    if (error) throw error
     await this.loadProfile()
+  }
+
+  // ---- group ----
+  async createGroup(name: string) {
+    const sb = this.sb()
+    const { error } = await sb.rpc('create_group', { p_name: name.trim() || 'My Group' })
+    if (error) throw error
+    await this.loadData()
+  }
+
+  async joinGroup(code: string) {
+    const sb = this.sb()
+    const { error } = await sb.rpc('join_group', { p_code: code.trim().toUpperCase() })
+    if (error) throw error
+    await this.loadData()
+  }
+
+  async leaveGroup() {
+    const sb = this.sb()
+    const { error } = await sb.rpc('leave_group')
+    if (error) throw error
+    await this.loadData()
+  }
+
+  // ---- preaching partners ----
+  async findMember(email: string): Promise<Member | null> {
+    const sb = this.sb()
+    const { data, error } = await sb.rpc('find_member', { p_email: email.trim() })
+    if (error) throw error
+    const row = (data as { user_id: string; display_name: string }[] | null)?.[0]
+    return row ? { id: row.user_id, name: row.display_name } : null
+  }
+
+  async addPartner(cid: string, userId: string) {
+    const sb = this.sb()
+    if (!this.uid) throw new Error('Not signed in')
+    const { error } = await sb
+      .from('contact_shares')
+      .upsert({ contact_id: cid, user_id: userId, added_by: this.uid })
+    if (error) throw error
+    await this.loadData()
+  }
+
+  async removePartner(cid: string, userId: string) {
+    const sb = this.sb()
+    const { error } = await sb
+      .from('contact_shares')
+      .delete()
+      .eq('contact_id', cid)
+      .eq('user_id', userId)
+    if (error) throw error
+    await this.loadData()
   }
 
   // ---- data ----
   async addContact(add: AddDraft): Promise<string> {
     const sb = this.sb()
-    if (!this.groupId) throw new Error('No group')
+    if (!this.uid) throw new Error('Not signed in')
     const tmp = contactFromDraft(add, 'pending', this.state.me)
-    const { id: _omit, ...data } = tmp
-    void _omit
     const { data: inserted, error } = await sb
       .from('contacts')
-      .insert({ group_id: this.groupId, data, updated_by: this.uid })
+      .insert({ owner_id: this.uid, data: toRowData(tmp), updated_by: this.uid })
       .select('id')
       .single()
     if (error) throw error
@@ -225,11 +316,9 @@ export class SupabaseStore implements Store {
     if (!current) throw new Error('Contact not found')
     const stamped: LogEntry = { ...entry, by: entry.by === 'You' ? this.state.me : entry.by }
     const updated = applyEntry(current, stamped)
-    const { id: _omit, ...data } = updated
-    void _omit
     const { error } = await sb
       .from('contacts')
-      .update({ data, updated_by: this.uid })
+      .update({ data: toRowData(updated), updated_by: this.uid })
       .eq('id', cid)
     if (error) throw error
     // Optimistic local update; realtime will reconcile.

@@ -6,7 +6,7 @@ const TABS: { k: TabKey; label: string }[] = [
   { k: 'people', label: 'People' },
   { k: 'log', label: 'Log' },
   { k: 'studies', label: 'Studies' },
-  { k: 'team', label: 'Team' },
+  { k: 'team', label: 'Group' },
 ]
 
 export default function TabBar() {

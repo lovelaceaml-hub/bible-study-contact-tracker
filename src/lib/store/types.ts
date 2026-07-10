@@ -1,10 +1,10 @@
-import type { AddDraft, Contact, LogEntry } from '../types'
+import type { AddDraft, Contact, LogEntry, Member } from '../types'
 
 export type SyncStatus =
   | 'local' // no backend configured — single-device mode
   | 'connecting'
   | 'signed_out' // Supabase configured, needs login
-  | 'onboarding' // logged in, needs display name / group
+  | 'onboarding' // logged in, needs a display name
   | 'ready' // synced and live
   | 'error'
 
@@ -12,9 +12,11 @@ export interface StoreState {
   status: SyncStatus
   loading: boolean
   contacts: Contact[]
-  team: string[] // teammate display names (includes the current user)
+  team: string[] // group members' display names (includes the current user)
+  members: Member[] // group members with ids — for the partner picker
   me: string // current user's display name; "You" in local mode
-  groupName?: string
+  uid?: string // current user's id (synced mode)
+  groupName?: string // undefined when the member isn't in a group
   inviteCode?: string
   email?: string
   error?: string
@@ -30,15 +32,19 @@ export interface Store {
   logEvent(cid: string, entry: LogEntry): Promise<void>
   removeSamples(): Promise<void>
 
-  // Auth / group management — no-ops in local mode.
+  // Auth / group / sharing — no-ops in local mode.
   supportsAuth: boolean
   supportsSamples: boolean
+  supportsSharing: boolean
   signInWithEmail?(email: string): Promise<void>
   verifyOtp?(email: string, token: string): Promise<void>
   signOut?(): Promise<void>
-  completeOnboarding?(displayName: string, group: GroupChoice): Promise<void>
+  completeOnboarding?(displayName: string): Promise<void>
+  createGroup?(name: string): Promise<void>
+  joinGroup?(code: string): Promise<void>
+  leaveGroup?(): Promise<void>
+  /** Look up a registered member by their exact account email. */
+  findMember?(email: string): Promise<Member | null>
+  addPartner?(cid: string, userId: string): Promise<void>
+  removePartner?(cid: string, userId: string): Promise<void>
 }
-
-export type GroupChoice =
-  | { kind: 'create'; name: string }
-  | { kind: 'join'; code: string }

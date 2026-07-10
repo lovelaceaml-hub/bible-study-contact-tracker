@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useApp } from '../state'
 import type { Contact } from '../lib/types'
 import {
@@ -24,7 +25,7 @@ const telHref = (phone: string) => 'tel:' + phone.replace(/[^0-9+]/g, '')
 const smsHref = (phone: string) => 'sms:' + phone.replace(/[^0-9+]/g, '')
 
 export default function ContactDetail({ contact: c }: { contact: Contact }) {
-  const { me, pending, back, openLog, markContacted, dismissPending } = useApp()
+  const { me, uid, pending, back, openLog, markContacted, dismissPending, supportsSharing } = useApp()
 
   const s = stats(c)
   const days = lastDays(c)
@@ -121,8 +122,15 @@ export default function ContactDetail({ contact: c }: { contact: Contact }) {
         )}
 
         <div style={{ background: C.cream, borderRadius: 14, padding: '11px 14px', fontSize: 12.5, fontWeight: 600, color: '#8A5A32', lineHeight: 1.45 }}>
-          {'Met ' + daysAgo(c.metDate) + ' days ago at ' + c.metAt + (others.length ? ' · shared with ' + others.join(', ') : ' · only you')}
+          {'Met ' + daysAgo(c.metDate) + ' days ago at ' + c.metAt +
+            (c.ownerId && uid && c.ownerId !== uid
+              ? ' · ' + (c.ownerName || 'a groupmate') + '’s contact'
+              : others.length
+                ? ' · with ' + others.join(', ')
+                : '')}
         </div>
+
+        {supportsSharing && <Partners contact={c} />}
 
         {contactTracks(c).map((k) => {
           const tr = CURRICULA[k]
@@ -153,6 +161,9 @@ export default function ContactDetail({ contact: c }: { contact: Contact }) {
         </div>
 
         <div style={{ fontSize: 16, fontWeight: 800 }}>History</div>
+        {c.log.length === 0 && (
+          <div style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>Nothing logged yet.</div>
+        )}
         {c.log.map((e, i) => (
           <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '9px 2px', borderBottom: `1px solid ${C.line}` }}>
             <div style={{ width: 9, height: 9, borderRadius: '50%', background: eventDot(e), marginTop: 6, flexShrink: 0 }} />
@@ -168,6 +179,143 @@ export default function ContactDetail({ contact: c }: { contact: Contact }) {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+/** Preaching partners: the specific members working with this one person.
+ *  Partners see (and can log on) this contact even from another group. */
+function Partners({ contact: c }: { contact: Contact }) {
+  const { members, uid, findMember, addPartner, removePartner, showToast } = useApp()
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  const partners = c.partners ?? []
+  const partnerIds = new Set(partners.map((p) => p.id))
+  // Groupmates who could be added (not me, not the owner, not already partners).
+  const candidates = members.filter(
+    (m) => m.id !== uid && m.id !== c.ownerId && !partnerIds.has(m.id),
+  )
+
+  const add = async (userId: string, name: string) => {
+    setErr(null)
+    setBusy(true)
+    try {
+      await addPartner(c.id, userId)
+      showToast('Added ' + name + ' as a partner')
+      setEmail('')
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Could not add partner')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const addByEmail = async () => {
+    setErr(null)
+    setBusy(true)
+    try {
+      const found = await findMember(email)
+      if (!found) {
+        setErr('No member found with that email — they need to sign in to the app once first.')
+        return
+      }
+      if (found.id === uid || found.id === c.ownerId || partnerIds.has(found.id)) {
+        setErr(found.id === uid ? 'That’s you — you already see this contact.' : 'They can already see this contact.')
+        return
+      }
+      await addPartner(c.id, found.id)
+      showToast('Added ' + found.name + ' as a partner')
+      setEmail('')
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Could not add partner')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const chip: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 7,
+    background: C.field,
+    borderRadius: 999,
+    padding: '7px 12px',
+    fontSize: 13,
+    fontWeight: 700,
+    color: C.ink,
+  }
+
+  return (
+    <div style={{ ...cardBase, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ fontSize: 14, fontWeight: 800 }}>Preaching partners</div>
+      <div style={{ fontSize: 12, color: C.muted, fontWeight: 500, lineHeight: 1.45 }}>
+        Partners see this contact and its updates — even if they’re in a different group.
+      </div>
+
+      {partners.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {partners.map((p) => (
+            <span key={p.id} style={chip}>
+              {p.name}
+              <button
+                onClick={() => {
+                  void removePartner(c.id, p.id).then(() => showToast('Removed ' + p.name))
+                }}
+                aria-label={'Remove ' + p.name}
+                style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.mutedWarm, fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {candidates.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: C.mutedWarm, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Add from your group
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {candidates.map((mm) => (
+              <button
+                key={mm.id}
+                onClick={() => void add(mm.id, mm.name)}
+                disabled={busy}
+                style={{ border: '2px solid #EAE0CF', cursor: 'pointer', background: '#fff', color: C.ink, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, borderRadius: 999, padding: '6px 13px' }}
+              >
+                + {mm.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (email.trim() && !busy) void addByEmail()
+        }}
+        style={{ display: 'flex', gap: 8 }}
+      >
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Add by email (any group)"
+          style={{ flex: 1, border: 'none', outline: 'none', background: C.field, borderRadius: 12, padding: '10px 13px', fontFamily: 'inherit', fontSize: 13.5, color: C.ink }}
+        />
+        <button
+          type="submit"
+          disabled={!email.trim() || busy}
+          style={{ border: 'none', cursor: email.trim() && !busy ? 'pointer' : 'default', background: email.trim() && !busy ? C.terracotta : '#D9CBB4', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 800, borderRadius: 12, padding: '0 16px' }}
+        >
+          {busy ? '…' : 'Add'}
+        </button>
+      </form>
+      {err && <div style={{ fontSize: 12.5, color: '#B05B4C', fontWeight: 600 }}>{err}</div>}
     </div>
   )
 }

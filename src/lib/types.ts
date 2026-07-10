@@ -47,6 +47,13 @@ export interface Scheduled {
   mode?: StudyMode
 }
 
+/** A registered app member (someone with an account), e.g. a groupmate or a
+ *  preaching partner. Distinct from a Contact, which is a person being taught. */
+export interface Member {
+  id: string
+  name: string
+}
+
 export interface Contact {
   id: string
   name: string
@@ -58,6 +65,10 @@ export interface Contact {
   completed: Record<TrackKey, number[]> // subjects done per course
   scheduled: Scheduled[]
   log: LogEntry[]
+  // Synced mode only (not stored in the jsonb payload):
+  ownerId?: string // which member this contact belongs to
+  ownerName?: string // that member's display name
+  partners?: Member[] // preaching partners added to this specific contact
 }
 
 export interface Curriculum {

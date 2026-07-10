@@ -11,6 +11,7 @@ const STORE_KEY = 'bible-contact-tracker-v1'
 export class LocalStore implements Store {
   supportsAuth = false
   supportsSamples = true
+  supportsSharing = false
 
   private contacts: Contact[]
   private subs = new Set<() => void>()
@@ -29,6 +30,7 @@ export class LocalStore implements Store {
       loading: false,
       contacts: this.contacts,
       team: SEED_TEAM,
+      members: [],
       me: 'You',
     }
   }

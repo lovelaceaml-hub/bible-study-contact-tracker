@@ -3,7 +3,7 @@ import Today from '../screens/Today'
 import People from '../screens/People'
 import QuickLog from '../screens/QuickLog'
 import Studies from '../screens/Studies'
-import Team from '../screens/Team'
+import Group from '../screens/Group'
 import ContactDetail from '../screens/ContactDetail'
 import TabBar from './TabBar'
 import { C } from '../ui'
@@ -29,7 +29,7 @@ export default function AppShell() {
         {tab === 'people' && <People />}
         {tab === 'log' && <QuickLog />}
         {tab === 'studies' && <Studies />}
-        {tab === 'team' && <Team />}
+        {tab === 'team' && <Group />}
       </div>
 
       {selected && <ContactDetail contact={selected} />}

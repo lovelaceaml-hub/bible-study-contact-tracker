@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { AddDraft, Contact, Draft, LogEntry, Outcome, Pending } from './lib/types'
+import type { AddDraft, Contact, Draft, LogEntry, Member, Outcome, Pending } from './lib/types'
 import { contactTracks, nextIn } from './lib/logic'
 import { useStore } from './lib/store'
 
@@ -32,13 +32,26 @@ function emptyDraft(): Draft {
 interface AppValue {
   contacts: Contact[]
   team: string[]
+  members: Member[]
   me: string
+  uid?: string
   reminderDays: number
   supportsSamples: boolean
+  supportsSharing: boolean
   synced: boolean
   groupName?: string
   inviteCode?: string
   signOut?: () => void
+
+  // Group management (synced mode only)
+  createGroup(name: string): Promise<void>
+  joinGroup(code: string): Promise<void>
+  leaveGroup(): Promise<void>
+
+  // Preaching partners (synced mode only)
+  findMember(email: string): Promise<Member | null>
+  addPartner(cid: string, userId: string): Promise<void>
+  removePartner(cid: string, userId: string): Promise<void>
 
   tab: TabKey
   selId: string | null
@@ -82,7 +95,7 @@ export function useApp(): AppValue {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const store = useStore()
-  const { contacts, team, me, status, groupName, inviteCode } = store.getState()
+  const { contacts, team, members, me, uid, status, groupName, inviteCode } = store.getState()
 
   const [tab, setTabState] = useState<TabKey>('today')
   const [selId, setSelId] = useState<string | null>(null)
@@ -216,16 +229,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
       showToast('Added ' + name)
     }
 
+    const notSynced = async () => {
+      throw new Error('Not available in single-device mode')
+    }
+
     return {
       contacts,
       team,
+      members,
       me,
+      uid,
       reminderDays: REMINDER_DAYS,
       supportsSamples: store.supportsSamples,
+      supportsSharing: store.supportsSharing,
       synced: status === 'ready',
       groupName,
       inviteCode,
       signOut: store.signOut ? () => void store.signOut!() : undefined,
+      createGroup: store.createGroup ? (n: string) => store.createGroup!(n) : notSynced,
+      joinGroup: store.joinGroup ? (c: string) => store.joinGroup!(c) : notSynced,
+      leaveGroup: store.leaveGroup ? () => store.leaveGroup!() : notSynced,
+      findMember: store.findMember ? (e: string) => store.findMember!(e) : async () => null,
+      addPartner: store.addPartner ? (cid: string, u: string) => store.addPartner!(cid, u) : notSynced,
+      removePartner: store.removePartner ? (cid: string, u: string) => store.removePartner!(cid, u) : notSynced,
       tab,
       selId,
       q,
@@ -262,7 +288,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       showToast,
     }
-  }, [store, contacts, team, me, status, groupName, inviteCode, tab, selId, q, draft, addDraft, addOpen, pending, toast])
+  }, [store, contacts, team, members, me, uid, status, groupName, inviteCode, tab, selId, q, draft, addDraft, addOpen, pending, toast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

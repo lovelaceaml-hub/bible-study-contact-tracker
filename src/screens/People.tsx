@@ -19,6 +19,7 @@ export default function People() {
     contacts,
     team,
     me,
+    uid,
     q,
     setQ,
     addOpen,
@@ -133,6 +134,7 @@ export default function People() {
         const dnc = (c.status || 'active') === 'dnc'
         const b = dnc ? { bg: '#E8E2D6', fg: '#8A8072' } : badge(days)
         const others = c.metWith.filter((mm) => mm !== me && mm !== 'You')
+        const ownerLabel = c.ownerId && uid && c.ownerId !== uid ? c.ownerName : null
         return (
           <div
             key={c.id}
@@ -150,7 +152,14 @@ export default function People() {
           >
             <Avatar name={c.name} bg={avatarBg(c.name)} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 15.5, fontWeight: 700 }}>{c.name}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                <div style={{ fontSize: 15.5, fontWeight: 700 }}>{c.name}</div>
+                {ownerLabel && (
+                  <div style={{ background: C.field, color: C.mutedWarm, fontSize: 10, fontWeight: 800, borderRadius: 999, padding: '2px 8px', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+                    {ownerLabel}
+                  </div>
+                )}
+              </div>
               <div style={{ fontSize: 12.5, color: C.muted, fontWeight: 500 }}>
                 {(others.length ? 'with ' + others.join(', ') + ' · ' : '') + progressSummary(c)}
               </div>

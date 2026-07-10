@@ -111,7 +111,7 @@ function SignIn({ store }: { store: Store }) {
 
   return (
     <Screen>
-      <BrandHeader subtitle={sent ? 'Check your email' : 'Sign in to sync with your team'} />
+      <BrandHeader subtitle={sent ? 'Check your email' : 'Sign in to track your contacts'} />
       {!sent ? (
         <form
           onSubmit={(e) => {
@@ -154,45 +154,25 @@ function SignIn({ store }: { store: Store }) {
 
 function Onboarding({ store }: { store: Store }) {
   const [name, setName] = useState('')
-  const [mode, setMode] = useState<'create' | 'join'>('create')
-  const [groupName, setGroupName] = useState('')
-  const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  const canSubmit =
-    name.trim().length > 0 && (mode === 'create' ? groupName.trim().length > 0 : code.trim().length > 0)
+  const canSubmit = name.trim().length > 0
 
   const submit = async () => {
     setErr(null)
     setBusy(true)
     try {
-      await store.completeOnboarding!(
-        name,
-        mode === 'create' ? { kind: 'create', name: groupName } : { kind: 'join', code },
-      )
+      await store.completeOnboarding!(name)
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not set up your team')
+      setErr(e instanceof Error ? e.message : 'Could not save your name')
       setBusy(false)
     }
   }
 
-  const toggle = (m: 'create' | 'join'): React.CSSProperties => ({
-    flex: 1,
-    border: `2px solid ${mode === m ? C.terracotta : '#EAE0CF'}`,
-    background: mode === m ? C.terracotta : '#fff',
-    color: mode === m ? '#fff' : C.ink,
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    fontSize: 14,
-    fontWeight: 800,
-    borderRadius: 12,
-    padding: '11px 0',
-  })
-
   return (
     <Screen>
-      <BrandHeader subtitle="Set up your ministry team" />
+      <BrandHeader subtitle="One last thing" />
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -202,26 +182,12 @@ function Onboarding({ store }: { store: Store }) {
       >
         <label style={label}>Your name</label>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ada" style={field} />
-
-        <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-          <button type="button" onClick={() => setMode('create')} style={toggle('create')}>Start a team</button>
-          <button type="button" onClick={() => setMode('join')} style={toggle('join')}>Join a team</button>
-        </div>
-
-        {mode === 'create' ? (
-          <>
-            <label style={label}>Team name</label>
-            <input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Downtown Outreach" style={field} />
-          </>
-        ) : (
-          <>
-            <label style={label}>Invite code</label>
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="6-character code" style={{ ...field, letterSpacing: '0.15em', fontWeight: 700 }} />
-          </>
-        )}
-
+        <p style={hint}>
+          This is how groupmates and preaching partners will see you. You can start or join a
+          group any time from the Group tab.
+        </p>
         <button type="submit" disabled={!canSubmit || busy} style={{ ...primaryBtn(canSubmit && !busy), marginTop: 6 }}>
-          {busy ? 'Setting up…' : mode === 'create' ? 'Create team' : 'Join team'}
+          {busy ? 'Saving…' : 'Start tracking'}
         </button>
         {err && <ErrLine>{err}</ErrLine>}
         <button type="button" onClick={() => void store.signOut!()} style={linkBtn}>Sign out</button>
