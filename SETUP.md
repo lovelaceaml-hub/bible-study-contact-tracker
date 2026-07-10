@@ -18,10 +18,10 @@ other's activity live, connect a free Supabase project. It takes ~5 minutes.
 1. In your project, open **SQL Editor** (left sidebar) → **New query**.
 2. Open [`supabase/schema.sql`](./supabase/schema.sql) from this repo, copy its
    entire contents, paste into the editor, and click **Run**.
-   - This creates the `groups`, `profiles`, and `contacts` tables, locks them
-     down with row-level security (a team only ever sees its own data), adds the
-     `create_group` / `join_group` helpers, and turns on realtime. It's safe to
-     re-run.
+   - This creates the `groups`, `profiles`, `contacts`, and `contact_shares`
+     tables, locks them down with row-level security (you only ever see your own
+     contacts, your groupmates', and ones shared with you), adds the group and
+     partner helpers, and turns on realtime. It's safe to re-run.
 
 ## 3. Turn on email sign-in
 
@@ -58,10 +58,13 @@ npm install
 npm run dev
 ```
 
-- Open the app, enter your email, type the code from your inbox.
-- First time in, you'll **Start a team** (pick a name) — you'll get an
-  **invite code**. Share that code with teammates; they choose **Join a team**
-  and paste it. From then on, everyone's contacts and activity sync live.
+- Open the app, enter your email, type the code from your inbox, then enter
+  your name. That's it — you can start adding your own contacts right away.
+- To share with others, open the **Group** tab: **Start a group** (you'll get an
+  **invite code**) or **Join with a code**. Everyone in a group sees each
+  other's contacts and updates live.
+- To work with someone *outside* your group on one person, open that contact
+  and add them as a **preaching partner** (from your group list or by email).
 
 ## Deploying
 
@@ -75,11 +78,14 @@ open the link on their phone and **Add to Home Screen** to install it like an ap
 
 ### How sync works (in brief)
 
-- Each **contact** is one row scoped to a **group**; the whole contact object
+- Each **contact** is one row owned by one member; the whole contact object
   (history, progress, schedule, who-was-there) is stored in a JSON column, so
   the app's data shape round-trips exactly.
-- A single realtime channel on the `contacts` table pushes every change to all
-  teammates' phones.
+- **Who sees a contact** (enforced by row-level security in the database):
+  its owner, everyone in the owner's group, and any preaching partners added to
+  it. Anyone who can see a contact can log activity on it.
+- One realtime channel per member pushes every visible change to their phone —
+  the database decides what each person is allowed to receive.
 - Writes are per-contact last-write-wins — simple and reliable for a small team.
   (If two people edit the *same* contact at the *same* second, the later save
   wins; different contacts never collide.)

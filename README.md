@@ -1,8 +1,10 @@
 # Bible Study Contact Tracker
 
-A warm, mobile-first app for ministry teams to track the people they meet —
-calls, texts, Bible studies, follow-ups, and course progress — and (optionally)
-share it all live with the teammates who were there when you met them.
+A warm, mobile-first app for ministry members to track the people they meet —
+calls, texts, Bible studies, follow-ups, and course progress. Your contacts are
+**yours**; optionally join a **group** whose members automatically see each
+other's contacts and updates, and add **preaching partners** (even from another
+group) to any single contact you work on together.
 
 Built as an installable **PWA** (React + Vite + TypeScript). It works fully
 offline on a single device out of the box, and turns into a real-time,
@@ -27,8 +29,10 @@ multi-phone team app when you connect Supabase.
   scale.
 - **Studies** — per-person, per-course progress bars (EA / SM / PA) with the
   next lesson.
-- **Team** — how sharing works, who's on your team, and a shared activity feed.
-  When synced, this is where your invite code lives.
+- **Group** — start or join a group any time (it's optional). Group members see
+  each other's contacts and a shared activity feed; the invite code lives here.
+- **Preaching partners** — on any contact, add the specific member(s) you preach
+  with, even from another group; they see and can log on just that contact.
 - **Contact detail** — full stats grid, per-course progress, complete history
   timeline, and a "you just called — log it?" prompt when you come back from the
   dialer.
@@ -85,7 +89,7 @@ src/
       local.ts             #   localStorage backend (single-device)
       supabase.ts          #   Postgres + Auth + realtime backend
       index.ts             #   picks a backend by env; React hook
-  screens/                 # Today, People, QuickLog, Studies, Team, ContactDetail
+  screens/                 # Today, People, QuickLog, Studies, Group, ContactDetail
   components/              # AppShell, TabBar, Auth
 supabase/schema.sql        # tables, row-level security, RPCs, realtime
 ```
