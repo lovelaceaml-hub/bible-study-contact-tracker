@@ -14,6 +14,17 @@ multi-phone team app when you connect Supabase.
 > The original design bundle (chat transcripts + HTML prototypes) is preserved
 > under [`chats/`](./chats) and [`project/`](./project) for reference.
 
+## Quick links
+
+- **Website:** https://bible-study-contact-tracker.vercel.app — share this link with members
+- **Status:** Live — one setup step left for Anthony
+- **Docs:**
+  - [User Manual](docs/USER-MANUAL.md) — everyday guide to using the app
+  - [Setup Guide](docs/SETUP-GUIDE.md) — only needed if setting up again
+  - [Creation Guide](docs/CREATION-GUIDE.md) — for understanding, changing, or rebuilding the app
+  - [Costs and Maintenance](docs/COSTS-AND-MAINTENANCE.md) — what this costs: $0 per month
+  - [All documents →](docs/)
+
 ## Features
 
 - **Today** — greeting, weekly stats, upcoming scheduled studies, and a
