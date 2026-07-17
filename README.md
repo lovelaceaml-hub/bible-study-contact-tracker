@@ -6,14 +6,6 @@ calls, texts, Bible studies, follow-ups, and course progress. Your contacts are
 other's contacts and updates, and add **preaching partners** (even from another
 group) to any single contact you work on together.
 
-Built as an installable **PWA** (React + Vite + TypeScript). It works fully
-offline on a single device out of the box, and turns into a real-time,
-multi-phone team app when you connect Supabase.
-
-> This is the production implementation of a design prototyped in Claude Design.
-> The original design bundle (chat transcripts + HTML prototypes) is preserved
-> under [`chats/`](./chats) and [`project/`](./project) for reference.
-
 ## Quick links
 
 - **Website:** https://bible-study-contact-tracker.vercel.app — share this link with members
@@ -24,6 +16,14 @@ multi-phone team app when you connect Supabase.
   - [Creation Guide](docs/CREATION-GUIDE.md) — for understanding, changing, or rebuilding the app
   - [Costs and Maintenance](docs/COSTS-AND-MAINTENANCE.md) — what this costs: $0 per month
   - [All documents →](docs/)
+
+Built as an installable **PWA** (React + Vite + TypeScript). It works fully
+offline on a single device out of the box, and turns into a real-time,
+multi-phone team app when you connect Supabase.
+
+> This is the production implementation of a design prototyped in Claude Design.
+> The original design bundle (chat transcripts + HTML prototypes) is preserved
+> under [`chats/`](./chats) and [`project/`](./project) for reference.
 
 ## Features
 
