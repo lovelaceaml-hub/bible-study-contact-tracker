@@ -53,8 +53,8 @@ Only if everything had to be recreated:
 
 1. **Get the code:** it's on GitHub (`lovelaceaml-hub/bible-study-contact-tracker`).
 2. **Database:** create a free project at supabase.com, then run the whole file
-   `supabase/schema.sql` in its SQL Editor (this rebuilds all tables and rules —
-   see `SETUP.md` in the project root for click-by-click steps).
+   `supabase/schema.sql` in its SQL Editor (this rebuilds all tables and rules;
+   see [Supabase, click by click](#supabase-click-by-click) below).
 3. **Email sign-in:** in Supabase, Authentication → Sign In / Providers →
    Email is on by default. Connect an email service under Authentication →
    Emails → SMTP (see COSTS-AND-MAINTENANCE.md — the built-in sender only
@@ -65,3 +65,84 @@ Only if everything had to be recreated:
    push then deploys automatically.
 6. In Supabase, Authentication → URL Configuration: set the Site URL to the
    deployed address and add `http://localhost:5173` as a Redirect URL.
+
+---
+
+## Supabase, click by click
+
+These are the detailed steps behind "Database", "Email sign-in" and "Keys"
+above. (They used to live in `SETUP.md` in the project root.) Without Supabase
+the app still works, but only on one device, with data kept in the browser.
+
+### 1. Create a Supabase project
+
+1. Go to [supabase.com](https://supabase.com) and sign in (free tier is plenty).
+2. **New project** → give it a name (e.g. `bible-study-tracker`), set a database
+   password, pick a region near you, and create it. Wait ~1 minute for it to
+   provision.
+
+### 2. Create the database tables
+
+1. In your project, open **SQL Editor** (left sidebar) → **New query**.
+2. Open [`supabase/schema.sql`](../supabase/schema.sql) from this repo, copy its
+   entire contents, paste into the editor, and click **Run**.
+   - This creates the `groups`, `profiles`, `contacts`, and `contact_shares`
+     tables, locks them down with row-level security (you only ever see your own
+     contacts, your groupmates', and ones shared with you), adds the group and
+     partner helpers, and turns on realtime. It's safe to re-run.
+
+### 3. Turn on email sign-in
+
+1. Open **Authentication → Sign In / Providers** (or **Providers**).
+2. Make sure **Email** is enabled. That's the default — no passwords are used;
+   people sign in with a 6-digit code (and magic link) emailed to them.
+3. Under **Authentication → URL Configuration**, add the deployed site URL (and
+   `http://localhost:5173` for local testing) to **Redirect URLs** so the magic
+   link returns to the app.
+
+> The free tier's built-in email sender is rate-limited (a few messages/hour) —
+> fine for testing. For real use, add your own SMTP under
+> **Authentication → Emails → SMTP** (see
+> [Costs and Maintenance](COSTS-AND-MAINTENANCE.md)).
+
+### 4. Copy your keys into the app
+
+1. Open **Project Settings → API**.
+2. Copy the **Project URL** and the **anon / public** key.
+3. In the project folder, create a file named `.env.local` (copy `.env.example`)
+   and fill both in:
+
+   ```
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJhbGciOi...your-anon-key...
+   ```
+
+   The `anon` key is safe to ship in a browser app — row-level security is what
+   protects the data, and the schema above sets that up. The live site reads the
+   same two values from `.env.production`.
+
+### 5. Try it
+
+Run `npm install` and `npm run dev`, then:
+
+- Open the app, enter your email, type the code from your inbox, then enter
+  your name. You can start adding your own contacts right away.
+- To share with others, open the **Group** tab: **Start a group** (you'll get an
+  **invite code**) or **Join with a code**. Everyone in a group sees each
+  other's contacts and updates live.
+- To work with someone *outside* your group on one person, open that contact
+  and add them as a **preaching partner** (from your group list or by email).
+
+### How sync works (in brief)
+
+- Each **contact** is one row owned by one member; the whole contact object
+  (history, progress, schedule, who-was-there) is stored in a JSON column, so
+  the app's data shape round-trips exactly.
+- **Who sees a contact** (enforced by row-level security in the database):
+  its owner, everyone in the owner's group, and any preaching partners added to
+  it. Anyone who can see a contact can log activity on it.
+- One realtime channel per member pushes every visible change to their phone —
+  the database decides what each person is allowed to receive.
+- Writes are per-contact last-write-wins — simple and reliable for a small team.
+  (If two people edit the *same* contact at the *same* second, the later save
+  wins; different contacts never collide.)

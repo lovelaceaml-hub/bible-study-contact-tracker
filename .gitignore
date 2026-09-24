@@ -9,3 +9,21 @@ dist-ssr
 *.log
 .vite
 *.tsbuildinfo
+
+# Environment files: keep secrets out of git.
+# .env.example and .env.production are already tracked on purpose
+# (.env.production holds only the public database connection).
+.env.*
+!.env.example
+!.env.production
+
+# OS and editor junk
+Thumbs.db
+*~
+*.swp
+
+# Caches, coverage and hosting tool folders
+.cache/
+coverage/
+.eslintcache
+.vercel
