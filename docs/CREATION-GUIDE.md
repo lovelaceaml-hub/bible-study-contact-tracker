@@ -15,7 +15,7 @@ or rebuild the app.
 
 ## The pieces
 
-- **Frontend:** React 18 + Vite + TypeScript, no UI framework — hand-styled
+- **Frontend:** React 19 + Vite 7 + TypeScript, no UI framework — hand-styled
   components (warm cream/terracotta palette in `src/ui.tsx`). Installable PWA
   via `vite-plugin-pwa` (auto-updating service worker).
 - **Backend:** Supabase (Postgres + Auth + Realtime). No server code of our
