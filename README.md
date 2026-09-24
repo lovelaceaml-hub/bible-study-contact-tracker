@@ -31,9 +31,11 @@ browser). To try team sync locally, copy [`.env.example`](./.env.example) to
 
 ## Tests
 
-There are no automated tests yet. The check to run before pushing is:
+Unit tests cover the core logic (`src/lib/logic.ts` and `src/lib/reducer.ts`).
+Run these two before pushing; GitHub runs both on every pull request:
 
 ```bash
+npm test             # unit tests (Vitest)
 npm run build        # type-checks, then builds the site into dist/
 ```
 
