@@ -27,7 +27,7 @@ npm run dev          # opens at http://localhost:5173
 
 With no Supabase settings the app runs in single-device mode (data stays in the
 browser). To try team sync locally, copy [`.env.example`](./.env.example) to
-`.env.local` and fill it in. [SETUP.md](./SETUP.md) walks through it.
+`.env.local` and fill it in. The [Setup Guide](docs/SETUP-GUIDE.md#supabase-click-by-click) walks through it.
 
 ## Tests
 
@@ -51,10 +51,9 @@ protected by the row-level security rules in
 ## Documents
 
 - [User Manual](docs/USER-MANUAL.md): everyday guide for members
-- [Setup Guide](docs/SETUP-GUIDE.md): running a copy, updating the live site, rebuilding from scratch
+- [Setup Guide](docs/SETUP-GUIDE.md): running a copy, updating the live site, rebuilding from scratch, and step-by-step Supabase team-sync setup
 - [Creation Guide](docs/CREATION-GUIDE.md): how the app was built, the data model and a code map
 - [Costs and Maintenance](docs/COSTS-AND-MAINTENANCE.md): costs ($0 a month), upkeep and troubleshooting
-- [SETUP.md](./SETUP.md): step-by-step Supabase team-sync setup
 - [`chats/`](./chats) and [`project/`](./project): the original Claude Design
   prototype, kept for reference. `project/` is generated, so don't edit it.
 
