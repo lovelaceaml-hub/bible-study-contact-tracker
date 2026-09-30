@@ -39,7 +39,7 @@ happen automatically. The realistic list:
 
 1. **If the app is unused for a while** — Supabase pauses free projects after
    about a week with **zero** activity. Symptom: app says it can't connect.
-   Fix: sign in at supabase.com → open the "Preaching" project → click
+   Fix: sign in at supabase.com → open the "lv-preaching" project → click
    **Restore**. Takes ~2 minutes, no data is lost. (Regular daily use by the
    team means this likely never happens.)
 2. **Backups** — the free tier does **not** keep automatic database backups.
@@ -65,6 +65,6 @@ happen automatically. The realistic list:
 - **Live app:** https://bible-study-contact-tracker.vercel.app
 - **Code:** https://github.com/lovelaceaml-hub/bible-study-contact-tracker (private)
 - **Hosting dashboard:** vercel.com → `lvzion` team → bible-study-contact-tracker
-- **Database dashboard:** supabase.com → "Preaching" project
+- **Database dashboard:** supabase.com → "lv-preaching" project (moved there on September 30, 2026)
   (tracker tables: `contacts`, `groups`, `profiles`, `contact_shares`)
 - **On this Mac:** `~/Projects/bible-study-contact-tracker`
