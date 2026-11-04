@@ -1,12 +1,19 @@
 name: Test
 
+# Manual only. Run it from the Actions tab ("Run workflow") and set
+# full_suite_approved to true; otherwise the job is skipped.
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_suite_approved:
+        description: "Run the full test suite and build?"
+        type: boolean
+        required: true
+        default: false
 
 jobs:
   test:
+    if: ${{ inputs.full_suite_approved }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

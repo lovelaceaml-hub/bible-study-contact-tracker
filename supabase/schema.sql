@@ -148,12 +148,15 @@ set search_path = public
 as $$
 begin
   new.updated_at := now();
+  if auth.uid() is not null then
+    new.updated_by := auth.uid(); -- can't be spoofed by the client
+  end if;
   return new;
 end;
 $$;
 
 drop trigger if exists contacts_touch on public.contacts;
-create trigger contacts_touch before update on public.contacts
+create trigger contacts_touch before insert or update on public.contacts
   for each row execute function public.touch_updated_at();
 
 -- ---------- RPCs (SECURITY DEFINER) -----------------------------------------
@@ -296,6 +299,16 @@ grant execute on function public.current_group_id()        to authenticated;
 grant execute on function public.user_group_id(uuid)       to authenticated;
 grant execute on function public.can_see_contact(uuid)     to authenticated;
 grant execute on function public.shares_contact_with(uuid) to authenticated;
+
+-- Column-level write limits (2026-11-03 review). Members may not write
+-- profiles.group_id directly (that would skip the invite code) or change
+-- contacts.owner_id (that would take over a contact). Group changes go through
+-- the SECURITY DEFINER RPCs above, which these grants don't affect.
+revoke insert, update on public.profiles from anon, authenticated;
+grant insert (id, display_name) on public.profiles to authenticated;
+grant update (id, display_name) on public.profiles to authenticated;
+revoke update on public.contacts from anon, authenticated;
+grant update (data, updated_by) on public.contacts to authenticated;
 
 -- ---------- realtime ---------------------------------------------------------
 -- Broadcast contact, roster, and partner changes; RLS scopes what each
