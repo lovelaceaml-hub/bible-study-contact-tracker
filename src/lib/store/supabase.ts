@@ -230,7 +230,12 @@ export class SupabaseStore implements Store {
     this.channel?.unsubscribe()
     this.channel = null
     await sb.auth.signOut()
-    this.set({ status: 'signed_out', loading: false, contacts: [], team: [], members: [], me: '' })
+    this.uid = null
+    // Clear everything from the last member so nothing lingers on a shared phone.
+    this.set({
+      status: 'signed_out', loading: false, contacts: [], team: [], members: [], me: '',
+      uid: undefined, groupName: undefined, inviteCode: undefined, email: undefined, error: undefined,
+    })
   }
 
   async completeOnboarding(displayName: string) {

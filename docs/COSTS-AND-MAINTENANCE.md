@@ -5,7 +5,7 @@
 | Service | What it does | Plan | Monthly cost |
 |---|---|---|---|
 | **Vercel** (`lvzion` account) | Hosts the app itself | Hobby (free) | $0 |
-| **Supabase** (project "Preaching") | Database, sign-in, live sync | Free tier | $0 |
+| **Supabase** (project "lv-preaching") | Database, sign-in, live sync | Free tier | $0 |
 | **GitHub** (`lovelaceaml-hub`) | Stores the code, private | Free | $0 |
 | **Brevo** (once set up) | Sends the sign-in code emails | Free tier | $0 |
 
@@ -20,8 +20,9 @@ No credit card is on file anywhere, so nothing can accidentally start charging.
   cached on each phone. Not a concern.
 - **Brevo free: 300 emails/day.** Emails are only sent when someone signs in
   (one code each time), and people stay signed in for a long time. Plenty.
-- The Supabase project is shared with the Family Budget and Preaching apps —
-  that's fine; they use separate areas and all fit easily in the free tier.
+- The app's tables live in the lv-preaching Supabase project. If other apps
+  use that project too, check their table names don't clash with this app's
+  (`groups`, `profiles`, `contacts`, `contact_shares`).
 
 ## The one thing that must be finished: sign-in emails
 

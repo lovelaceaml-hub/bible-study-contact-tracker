@@ -157,7 +157,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         nd.subjects = [{ k: draft.track, n: nextIn(draftC, draft.track) }]
       }
       if (action === 'schedule' && !draft.schedDate) {
-        nd.schedDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
+        // Local calendar date (toISOString would give the UTC date, a day ahead
+        // in the evening in Las Vegas).
+        const d = new Date(Date.now() + 2 * 86400000)
+        nd.schedDate = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
       }
       setDraft(nd)
     }
@@ -212,21 +215,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
 
       const cid = draft.cid!
-      void store.logEvent(cid, entry)
       setDraftState(emptyDraft())
       setSelId(cid)
       setTabState('people')
       setPending(null)
-      showToast(shareLine ? toastMsg + ' — ' + shareLine.toLowerCase() : toastMsg)
+      store.logEvent(cid, entry).then(
+        () => showToast(shareLine ? toastMsg + ' — ' + shareLine.toLowerCase() : toastMsg),
+        (e: unknown) => showToast('Not saved: ' + (e instanceof Error ? e.message : 'please try again')),
+      )
     }
 
     const saveContact = () => {
       if (!addDraft.name.trim()) return
       const name = addDraft.name.trim()
-      void store.addContact(addDraft).then((id) => setSelId(id))
       setAddOpen(false)
       setAddDraft({ name: '', phone: '', metAt: '', metWith: [] })
-      showToast('Added ' + name)
+      store.addContact(addDraft).then(
+        (id) => {
+          setSelId(id)
+          showToast('Added ' + name)
+        },
+        (e: unknown) => showToast('Not saved: ' + (e instanceof Error ? e.message : 'please try again')),
+      )
     }
 
     const notSynced = async () => {
