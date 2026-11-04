@@ -1,3 +1,7 @@
+-- Local-only RLS check. Never run against the live Supabase project.
+-- Run: psql < supabase/tests/local-auth-stub.sql, then psql -d rlstest < supabase/schema.sql,
+-- then psql -t -A -d rlstest < supabase/tests/rls-check.sql. Uses made-up users only.
+-- Expect: "self-join attempt|1", owner stays ...0a, "permission denied" for the two blocked writes.
 \set ON_ERROR_STOP off
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a','a@x.test'),('00000000-0000-0000-0000-00000000000b','b@x.test'),('00000000-0000-0000-0000-00000000000c','c@x.test');
 insert into profiles(id,display_name) values ('00000000-0000-0000-0000-00000000000a','A'),('00000000-0000-0000-0000-00000000000b','B'),('00000000-0000-0000-0000-00000000000c','C');

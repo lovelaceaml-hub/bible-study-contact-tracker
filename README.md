@@ -32,7 +32,9 @@ browser). To try team sync locally, copy [`.env.example`](./.env.example) to
 ## Tests
 
 Unit tests cover the core logic (`src/lib/logic.ts` and `src/lib/reducer.ts`).
-Run these two before pushing; GitHub runs both on every pull request:
+Run these two before pushing. GitHub no longer runs them by itself: open the
+Actions tab, pick **Test**, choose **Run workflow** and tick
+`full_suite_approved` (it defaults to off, so nothing runs by accident):
 
 ```bash
 npm test             # unit tests (Vitest)
@@ -48,7 +50,10 @@ Vercel builds and publishes the site automatically whenever `main` changes on
 GitHub (it runs `npm run build` and serves `dist/`). The public Supabase
 connection settings come from `.env.production`. Data lives in Supabase and is
 protected by the row-level security rules in
-[`supabase/schema.sql`](./supabase/schema.sql).
+[`supabase/schema.sql`](./supabase/schema.sql). Later fixes to those rules are
+in [`supabase/migrations/`](./supabase/migrations); paste each one into the
+Supabase SQL Editor once, by hand. `supabase/tests/` holds a check you can run
+against a throwaway local Postgres (never the live database).
 
 ## Documents
 
