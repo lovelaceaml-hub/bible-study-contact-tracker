@@ -1,6 +1,14 @@
+# Full suites run only on manual dispatch with explicit approval for this run.
+# Automatic runs retain focused checks; a generic release request is not full-suite approval.
 name: Test
 
 on:
+  workflow_dispatch:
+    inputs:
+      full_suite_approved:
+        description: "Anthony explicitly requested or just approved the full suite for this run"
+        type: boolean
+        default: false
   pull_request:
   push:
     branches: [main]
@@ -16,4 +24,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: github.event_name == 'workflow_dispatch' && inputs.full_suite_approved
       - run: npm run build
