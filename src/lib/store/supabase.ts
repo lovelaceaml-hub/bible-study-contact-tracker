@@ -58,6 +58,17 @@ export class SupabaseStore implements Store {
   private subs = new Set<() => void>()
   private channel: RealtimeChannel | null = null
   private uid: string | null = null
+  /** The member whose data reached the screen. Until it is set for the
+   *  signed-in member, a failed read shows the error screen; after that, a
+   *  failed refresh keeps what is shown. */
+  private readyUid: string | null = null
+  /** Bumped on sign-out and on a switch to another member, so a read that
+   *  started for the previous member is thrown away when it lands. */
+  private epoch = 0
+  /** Order of data loads, so an older load that lands late never replaces a
+   *  newer one. */
+  private loadSeq = 0
+  private appliedSeq = 0
 
   constructor() {
     void this.init()
@@ -77,30 +88,70 @@ export class SupabaseStore implements Store {
     try {
       const sb = this.sb()
       sb.auth.onAuthStateChange((_evt, session) => {
-        if (session?.user) void this.loadProfile()
-        else this.set({ status: 'signed_out', loading: false, email: undefined })
+        if (session?.user) void this.loadProfile(session.user.id)
+        else this.clearMember('signed_out')
       })
       const { data } = await sb.auth.getSession()
-      if (data.session?.user) await this.loadProfile()
+      if (data.session?.user) await this.loadProfile(data.session.user.id)
       else this.set({ status: 'signed_out', loading: false })
     } catch (e) {
       this.set({ status: 'signed_out', loading: false, error: msg(e) })
     }
   }
 
-  private async loadProfile() {
+  /** Drop everything from the last member (data, realtime channel, ids) so
+   *  nothing lingers on a shared phone or shows under the next member. */
+  private clearMember(status: 'signed_out' | 'connecting') {
+    this.channel?.unsubscribe()
+    this.channel = null
+    this.uid = null
+    this.readyUid = null
+    this.epoch++
+    this.set({
+      status, loading: status === 'connecting', contacts: [], team: [], members: [], me: '',
+      uid: undefined, groupName: undefined, inviteCode: undefined, email: undefined, error: undefined,
+    })
+  }
+
+  /** Runs on first load and again on every auth event with a session (hourly
+   *  token refresh, returning to the tab). Only a first load for this member
+   *  can end on the error screen; a failed refresh keeps the data shown. */
+  private async loadProfile(sessionUid?: string) {
+    // Another member signed in: drop the last one before reading anything.
+    if (sessionUid && this.uid && sessionUid !== this.uid) this.clearMember('connecting')
+    const run = { epoch: this.epoch }
     try {
-      await this.loadProfileInner()
+      await this.loadProfileInner(run)
     } catch (e) {
+      if (run.epoch !== this.epoch) return // signed out or switched member meanwhile
+      if (this.readyUid && this.readyUid === this.uid) {
+        console.warn('Refresh failed; keeping the contacts already shown.', msg(e))
+        return
+      }
       this.set({ status: 'error', loading: false, error: msg(e) })
     }
   }
 
-  private async loadProfileInner() {
+  /** Try the first load again from the error screen. */
+  async retry() {
+    this.set({ status: 'connecting', loading: true, error: undefined })
+    await this.loadProfile()
+  }
+
+  private async loadProfileInner(run: { epoch: number }) {
     const sb = this.sb()
-    const { data: userRes } = await sb.auth.getUser()
+    const { data: userRes, error: userError } = await sb.auth.getUser()
+    if (run.epoch !== this.epoch) return
     const user = userRes.user
-    if (!user) return this.set({ status: 'signed_out', loading: false })
+    if (!user) {
+      // Offline on a refresh: keep the member's screen (the catch above).
+      if (userError && this.readyUid) throw userError
+      return this.clearMember('signed_out')
+    }
+    if (this.uid && user.id !== this.uid) {
+      this.clearMember('connecting')
+      run.epoch = this.epoch
+    }
     this.uid = user.id
 
     const { data: profile, error: profileError } = await sb
@@ -111,6 +162,7 @@ export class SupabaseStore implements Store {
     // A failed read is not a missing profile: don't send a member who already
     // has a name back to onboarding.
     if (profileError) throw profileError
+    if (run.epoch !== this.epoch) return
 
     // A display name is all that's required — groups are optional.
     if (!profile || !profile.display_name) {
@@ -119,9 +171,14 @@ export class SupabaseStore implements Store {
     }
 
     this.set({ me: profile.display_name, uid: user.id, email: user.email ?? undefined })
-    if (!(await this.loadData())) throw new Error('Could not load your contacts. Please reload and try again.')
+    if (!(await this.loadData())) {
+      if (run.epoch !== this.epoch) return
+      throw new Error('Could not load your contacts. Please try again.')
+    }
+    if (run.epoch !== this.epoch) return
     this.subscribeRealtime()
-    this.set({ status: 'ready', loading: false })
+    this.readyUid = user.id
+    this.set({ status: 'ready', loading: false, error: undefined })
   }
 
   /** Fetch everything RLS lets this member see: their own contacts, their
@@ -131,13 +188,15 @@ export class SupabaseStore implements Store {
   private async loadData(): Promise<boolean> {
     const sb = this.sb()
     if (!this.uid) return false
+    const epoch = this.epoch
+    const seq = ++this.loadSeq
     const [{ data: rows, error: rowsError }, { data: profs, error: profsError }, { data: shares, error: sharesError }] =
       await Promise.all([
         sb.from('contacts').select('id, owner_id, data'),
         sb.from('profiles').select('id, display_name, group_id'),
         sb.from('contact_shares').select('contact_id, user_id'),
       ])
-    if (rowsError || profsError || sharesError) return false
+    if (epoch !== this.epoch || rowsError || profsError || sharesError) return false
 
     const profiles = (profs as ProfileRow[] | null) ?? []
     const nameOf = new Map(profiles.map((p) => [p.id, p.display_name || 'Member']))
@@ -182,6 +241,9 @@ export class SupabaseStore implements Store {
       groupName = group?.name
       inviteCode = group?.invite_code
     }
+    if (epoch !== this.epoch) return false
+    if (seq < this.appliedSeq) return true // a newer load already landed
+    this.appliedSeq = seq
 
     this.set({
       contacts,
@@ -236,15 +298,9 @@ export class SupabaseStore implements Store {
 
   async signOut() {
     const sb = this.sb()
-    this.channel?.unsubscribe()
-    this.channel = null
+    this.clearMember('signed_out')
     await sb.auth.signOut()
-    this.uid = null
-    // Clear everything from the last member so nothing lingers on a shared phone.
-    this.set({
-      status: 'signed_out', loading: false, contacts: [], team: [], members: [], me: '',
-      uid: undefined, groupName: undefined, inviteCode: undefined, email: undefined, error: undefined,
-    })
+    this.clearMember('signed_out')
   }
 
   async completeOnboarding(displayName: string) {

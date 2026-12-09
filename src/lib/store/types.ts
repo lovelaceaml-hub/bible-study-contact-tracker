@@ -40,6 +40,8 @@ export interface Store {
   verifyOtp?(email: string, token: string): Promise<void>
   signOut?(): Promise<void>
   completeOnboarding?(displayName: string): Promise<void>
+  /** Try the first load again after it failed (the error screen). */
+  retry?(): Promise<void>
   createGroup?(name: string): Promise<void>
   joinGroup?(code: string): Promise<void>
   leaveGroup?(): Promise<void>

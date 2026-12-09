@@ -60,6 +60,11 @@ export default function Auth({ store, status }: { store: Store; status: string }
         <div style={{ fontSize: 14, color: '#B05B4C', textAlign: 'center' }}>
           {store.getState().error || 'Please reload and try again.'}
         </div>
+        {store.retry && (
+          <button style={{ ...primaryBtn(true), marginTop: 22 }} onClick={() => void store.retry?.()}>
+            Try again
+          </button>
+        )}
       </Screen>
     )
   }
