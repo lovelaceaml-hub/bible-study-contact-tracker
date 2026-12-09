@@ -103,11 +103,14 @@ export class SupabaseStore implements Store {
     if (!user) return this.set({ status: 'signed_out', loading: false })
     this.uid = user.id
 
-    const { data: profile } = await sb
+    const { data: profile, error: profileError } = await sb
       .from('profiles')
       .select('display_name, group_id')
       .eq('id', user.id)
       .maybeSingle()
+    // A failed read is not a missing profile: don't send a member who already
+    // has a name back to onboarding.
+    if (profileError) throw profileError
 
     // A display name is all that's required — groups are optional.
     if (!profile || !profile.display_name) {
@@ -116,21 +119,25 @@ export class SupabaseStore implements Store {
     }
 
     this.set({ me: profile.display_name, uid: user.id, email: user.email ?? undefined })
-    await this.loadData()
+    if (!(await this.loadData())) throw new Error('Could not load your contacts. Please reload and try again.')
     this.subscribeRealtime()
     this.set({ status: 'ready', loading: false })
   }
 
   /** Fetch everything RLS lets this member see: their own contacts, their
-   *  groupmates' contacts, and contacts shared with them as a partner. */
-  private async loadData() {
+   *  groupmates' contacts, and contacts shared with them as a partner.
+   *  Returns false, and keeps what is already shown, when any read fails, so a
+   *  dropped connection never looks like an empty contact list. */
+  private async loadData(): Promise<boolean> {
     const sb = this.sb()
-    if (!this.uid) return
-    const [{ data: rows }, { data: profs }, { data: shares }] = await Promise.all([
-      sb.from('contacts').select('id, owner_id, data'),
-      sb.from('profiles').select('id, display_name, group_id'),
-      sb.from('contact_shares').select('contact_id, user_id'),
-    ])
+    if (!this.uid) return false
+    const [{ data: rows, error: rowsError }, { data: profs, error: profsError }, { data: shares, error: sharesError }] =
+      await Promise.all([
+        sb.from('contacts').select('id, owner_id, data'),
+        sb.from('profiles').select('id, display_name, group_id'),
+        sb.from('contact_shares').select('contact_id, user_id'),
+      ])
+    if (rowsError || profsError || sharesError) return false
 
     const profiles = (profs as ProfileRow[] | null) ?? []
     const nameOf = new Map(profiles.map((p) => [p.id, p.display_name || 'Member']))
@@ -166,11 +173,12 @@ export class SupabaseStore implements Store {
     let groupName: string | undefined
     let inviteCode: string | undefined
     if (myGroupId) {
-      const { data: group } = await sb
+      const { data: group, error: groupError } = await sb
         .from('groups')
         .select('name, invite_code')
         .eq('id', myGroupId)
         .maybeSingle()
+      if (groupError) return false
       groupName = group?.name
       inviteCode = group?.invite_code
     }
@@ -182,6 +190,7 @@ export class SupabaseStore implements Store {
       groupName,
       inviteCode,
     })
+    return true
   }
 
   private subscribeRealtime() {
