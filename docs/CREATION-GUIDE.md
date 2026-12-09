@@ -64,6 +64,7 @@ src/
     seed.ts                demo contacts (single-device mode only)
     logic.ts               pure derivations (stats, badges, event text, …)
     reducer.ts             how a logged event mutates a contact (shared)
+    *.test.ts              Vitest unit tests (logic, reducer, store/supabase)
     supabase.ts            Supabase client (null when not configured)
     store/
       types.ts             the Store interface every screen uses
@@ -73,6 +74,9 @@ src/
   screens/                 Today, People, QuickLog, Studies, Group, ContactDetail
   components/              AppShell, TabBar, Auth (sign-in + name onboarding)
 supabase/schema.sql        tables, RLS, RPCs, realtime — the source of truth
+supabase/migrations/       later rule fixes, pasted once into an existing database
+supabase/tests/            RLS check for a throwaway local Postgres (never live)
+.github/workflows/test.yml build on every push and PR; tests only when approved
 ```
 
 Design invariants to preserve when changing things:

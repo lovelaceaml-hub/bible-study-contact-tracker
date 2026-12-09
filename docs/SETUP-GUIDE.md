@@ -90,6 +90,9 @@ the app still works, but only on one device, with data kept in the browser.
      tables, locks them down with row-level security (you only ever see your own
      contacts, your groupmates', and ones shared with you), adds the group and
      partner helpers, and turns on realtime. It's safe to re-run.
+   - `schema.sql` already includes every later fix. A database that already
+     exists only needs the files in [`supabase/migrations/`](../supabase/migrations)
+     it has not had yet, pasted in the same way.
 
 ### 3. Turn on email sign-in
 
