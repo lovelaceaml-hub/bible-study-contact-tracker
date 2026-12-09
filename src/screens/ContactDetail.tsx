@@ -261,7 +261,10 @@ function Partners({ contact: c }: { contact: Contact }) {
               {p.name}
               <button
                 onClick={() => {
-                  void removePartner(c.id, p.id).then(() => showToast('Removed ' + p.name))
+                  void removePartner(c.id, p.id).then(
+                    () => showToast('Removed ' + p.name),
+                    (e: unknown) => showToast('Not saved: ' + (e instanceof Error ? e.message : 'please try again')),
+                  )
                 }}
                 aria-label={'Remove ' + p.name}
                 style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.mutedWarm, fontSize: 15, fontWeight: 800, padding: 0, lineHeight: 1 }}

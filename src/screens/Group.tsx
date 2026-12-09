@@ -135,7 +135,10 @@ export default function Group() {
         <button
           onClick={() => {
             if (window.confirm('Leave this group? Your contacts stay yours; groupmates will no longer see them.')) {
-              void leaveGroup().then(() => showToast('You left the group'))
+              void leaveGroup().then(
+                () => showToast('You left the group'),
+                (e: unknown) => showToast('Not saved: ' + (e instanceof Error ? e.message : 'please try again')),
+              )
             }
           }}
           style={{ border: '2px solid #EAE0CF', cursor: 'pointer', background: 'none', color: C.muted, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, borderRadius: 13, padding: '11px 0', marginTop: 8 }}
