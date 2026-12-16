@@ -1,5 +1,5 @@
-# Full suites run only on manual dispatch with explicit approval for this run.
-# Automatic runs retain focused checks; a generic release request is not full-suite approval.
+# Unit tests (Vitest), the type check and the build run on every pull request,
+# every push to main and every manual run. This repo has no slow suites.
 name: Test
 
 on:
@@ -23,6 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
-        if: github.event_name == 'workflow_dispatch' && inputs.full_suite_approved
-      - run: npm run build
+      - name: Unit tests (Vitest)
+        run: npm test
+      - name: Type check and build
+        run: npm run build
