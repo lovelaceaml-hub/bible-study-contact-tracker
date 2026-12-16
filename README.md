@@ -32,9 +32,8 @@ browser). To try team sync locally, copy [`.env.example`](./.env.example) to
 ## Tests
 
 Unit tests cover the core logic (`src/lib/logic.ts` and `src/lib/reducer.ts`).
-Run these two before pushing. GitHub no longer runs them by itself: open the
-Actions tab, pick **Test**, choose **Run workflow** and tick
-`full_suite_approved` (it defaults to off, so nothing runs by accident):
+Run these two before pushing. GitHub also runs both by itself (the **Test**
+workflow) on every pull request and every push to `main`:
 
 ```bash
 npm test             # unit tests (Vitest)
