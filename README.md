@@ -52,8 +52,11 @@ connection settings come from `.env.production`. Data lives in Supabase and is
 protected by the row-level security rules in
 [`supabase/schema.sql`](./supabase/schema.sql). Later fixes to those rules are
 in [`supabase/migrations/`](./supabase/migrations); paste each one into the
-Supabase SQL Editor once, by hand. `supabase/tests/` holds a check you can run
-against a throwaway local Postgres (never the live database).
+Supabase SQL Editor once, by hand. `supabase/tests/` holds checks you can run
+against a throwaway local Postgres (never the live database):
+`sh supabase/tests/run-local.sh` builds a scratch database from the schema and
+migrations, then walks the app's first-use path (sign in, name, add, edit,
+list) and the sharing rules. Every line should say `ok`.
 
 ## Documents
 
