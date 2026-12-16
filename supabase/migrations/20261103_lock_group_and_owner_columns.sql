@@ -1,6 +1,6 @@
 -- 2026-11-03 review: close two ways a signed-in member could reach data they
--- should not see. Safe to re-run. NOT applied automatically — paste into the
--- Supabase SQL Editor yourself when you are ready (see docs/reviews/2026-11-03-review.md).
+-- should not see. Safe to re-run. APPLIED to lv-preaching on 2026-12-15 with Anthony's
+-- approval, and checked as a member (see docs/reviews/2026-11-03-review.md).
 --
 -- 1. profiles.group_id could be written directly (insert or update of your own
 --    row), so anyone who learned a group's id — e.g. a preaching partner, who
