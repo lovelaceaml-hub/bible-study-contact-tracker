@@ -257,8 +257,10 @@ drop policy if exists contacts_select on public.contacts;
 drop policy if exists contacts_insert on public.contacts;
 drop policy if exists contacts_update on public.contacts;
 drop policy if exists contacts_delete on public.contacts;
+-- owner_id = auth.uid() lets an owner read back the row they are inserting
+-- (can_see_contact looks the row up in the table, where it is not yet).
 create policy contacts_select on public.contacts for select
-  using (public.can_see_contact(id));
+  using (owner_id = auth.uid() or public.can_see_contact(id));
 create policy contacts_insert on public.contacts for insert
   with check (owner_id = auth.uid());
 create policy contacts_update on public.contacts for update
